@@ -25,7 +25,11 @@ float	hombro = 0.0f,
 codo = 0.0f,
 mano = 0.0f,
 dedo1 = 0.0f,
-falange1 = 0.0f;
+falange1 = 0.0f,
+dedo2 = 0.0f,
+falange2 = 0.0f, 
+dedo3 = 0.0f,
+falange3 = 0.0f;
 
 int main() {
 	glfwInit();
@@ -206,13 +210,13 @@ int main() {
 		model = glm::rotate(model, glm::radians(hombro), glm::vec3(0.0f, 0.0, 1.0f)); //hombro
 		modelTemp = model = glm::translate(model, glm::vec3(1.5f, 0.0f, 0.0f)); //Pivote?
 		model = glm::scale(model, glm::vec3(3.0f, 1.0f, 1.0f));
-		color = glm::vec3(0.0f, 1.0f, 0.0f);
+		color = glm::vec3(0.0f, 0.0f, 1.0f);
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);//A
 
-
 		//glBindVertexArray(0);
+
 
 		//Se agrega del antebrazo
 
@@ -220,23 +224,23 @@ int main() {
 		model = glm::rotate(model, glm::radians(codo), glm::vec3(0.0f, 1.0f, 0.0f));
 		modelTemp = model = glm::translate(model, glm::vec3(1.0f, 0.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(2.0f, 1.0f, 1.0f));
-		color = glm::vec3(1.0f, 0.0f, 0.0f);
+		color = glm::vec3(1.0f, 1.0f, 1.0f);
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);//A
 
+	
 		//Se Agrega mano
-
-		//glBindVertexArray(0);
-
+	
 		model = glm::translate(modelTemp, glm::vec3(1.0f, 0.0f, 0.0f));
 		model = glm::rotate(model, glm::radians(mano), glm::vec3(1.0f, 0.0f, 0.0f));
 		modelTemp = model = glm::translate(model, glm::vec3(0.25f, 0.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.5f, 1.0f, 1.0f));
-		color = glm::vec3(1.0f, 1.0f, 1.0f); //Mano blanca
+		color = glm::vec3(1.0f, 0.0f, 0.0f); //Mano roja
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);//A
+
 
 		//Se agregan Dedos
 
@@ -247,18 +251,18 @@ int main() {
 		//=====================
 
 		//Falange A
-		model = glm::translate(modelTemp2, glm::vec3(0.35f, 0.35f, 0.0f));
+		model = glm::translate(modelTemp2, glm::vec3(0.25f, 0.35f, 0.0f));
 		model = glm::rotate(model, glm::radians(dedo1), glm::vec3(0.0f, 1.0f, 0.0f));
 		modelTemp = model = glm::translate(model, glm::vec3(0.3f, 0.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.6f, 0.2f, 0.2f));
 
-		color = glm::vec3(1.0f, 1.0f, 1.0f);
+		color = glm::vec3(0.0f, 0.0f, 1.0f);
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 		//Falange B
-		color = glm::vec3(1.0f, 0.0f, 1.0f); // Morado
+		color = glm::vec3(1.0f, 0.5f, 0.0f); 
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		model = glm::translate(modelTemp, glm::vec3(0.5f, 0.0f, 0.0f));
 		model = glm::rotate(model, glm::radians(falange1), glm::vec3(0.0f, 1.0f, 0.0f));
@@ -273,17 +277,21 @@ int main() {
 		//=====================
 
 		//Falange A
-		model = glm::translate(modelTemp2, glm::vec3(0.35f, 0.0f, 0.0f));
+		model = glm::translate(modelTemp2, glm::vec3(0.25f, 0.0f, 0.0f));
+		model = glm::rotate(model, glm::radians(dedo2), glm::vec3(0.0f, 1.0f, 0.0f));
 		modelTemp = model = glm::translate(model, glm::vec3(0.3f, 0.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.6f, 0.2f, 0.2f));
 
-		color = glm::vec3(1.0f, 0.5f, 0.0f);
+		color = glm::vec3(0.0f, 1.0f, 0.0f);
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 		//Falange B
-		model = glm::translate(modelTemp, glm::vec3(0.3f, 0.0f, 0.0f));
+		color = glm::vec3(0.0f, 0.0f, 1.0f);
+		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
+		model = glm::translate(modelTemp, glm::vec3(0.5f, 0.0f, 0.0f));
+		model = glm::rotate(model, glm::radians(falange2), glm::vec3(0.0f, 1.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.4f, 0.2f, 0.2f));
 
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
@@ -294,17 +302,21 @@ int main() {
 		//=====================
 
 		//Falange A
-		model = glm::translate(modelTemp2, glm::vec3(0.35f, -0.35f, 0.0f));
+		model = glm::translate(modelTemp2, glm::vec3(0.25f, -0.35f, 0.0f));
+		model = glm::rotate(model, glm::radians(dedo3), glm::vec3(0.0f, 1.0f, 0.0f));
 		modelTemp = model = glm::translate(model, glm::vec3(0.3f, 0.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.6f, 0.2f, 0.2f));
 
-		color = glm::vec3(0.8f, 0.3f, 1.0f);
+		color = glm::vec3(0.6f, 0.0f, 1.0f);
 		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 		//Falange B
-		model = glm::translate(modelTemp, glm::vec3(0.3f, 0.0f, 0.0f));
+		color = glm::vec3(1.0f, 1.0f, 0.0f); // 
+		glUniform3fv(uniformColor, 1, glm::value_ptr(color));
+		model = glm::translate(modelTemp, glm::vec3(0.5f, 0.0f, 0.0f));
+		model = glm::rotate(model, glm::radians(falange3), glm::vec3(0.0f, 1.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(0.4f, 0.2f, 0.2f));
 
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
@@ -361,15 +373,43 @@ void Inputs(GLFWwindow* window) {
 	if (glfwGetKey(window, GLFW_KEY_L) == GLFW_PRESS)
 		mano -= 0.18f;
 
-	//Dedos
-	//1 Falange A
+	//=====================
+	//Dedos 
+	//=====================
+	
+	// Dedo 1
+	// Falange A
 	if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
 		dedo1 += 0.18f;
 	if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS)
 		dedo1 -= 0.18f;
-
+	//Falange B
 	if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS)
 		falange1 += 0.18f;
 	if (glfwGetKey(window, GLFW_KEY_4) == GLFW_PRESS)
 		falange1 -= 0.18f;
+
+	// Dedo 2
+	// Falange A
+	if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
+		dedo2 += 0.18f;
+	if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)
+		dedo2 -= 0.18f;
+	//Falange B
+	if (glfwGetKey(window, GLFW_KEY_7) == GLFW_PRESS)
+		falange2 += 0.18f;
+	if (glfwGetKey(window, GLFW_KEY_8) == GLFW_PRESS)
+		falange2 -= 0.18f;
+
+	// Dedo 3
+	// Falange A
+	if (glfwGetKey(window, GLFW_KEY_Y) == GLFW_PRESS)
+		dedo3 += 0.18f;
+	if (glfwGetKey(window, GLFW_KEY_U) == GLFW_PRESS)
+		dedo3 -= 0.18f;
+	//Falange B
+	if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS)
+		falange3 += 0.18f;
+	if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS)
+		falange3 -= 0.18f;
 }
