@@ -1,0 +1,50 @@
+# Blender 5.0.1 MTL File: 'None'
+# www.blender.org
+
+newmtl H_beam
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Pm C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_H_beam_Metallic.1001.png
+map_Pr C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_H_beam_Roughness.1001.png
+map_Bump -bm 1.000000 C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl connection
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd ../textures/H_Beam_connection_BaseColor.1001.png
+map_Pm C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_connection_Metallic.1001.png
+map_Pr C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_connection_Roughness.1001.png
+map_Bump -bm 1.000000 C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_connection_Normal.1001.png
+
+newmtl rivet
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd ../textures/H_Beam_rivet_BaseColor.1001.png
+map_Pm C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_rivet_Metallic.1001.png
+map_Pr C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_rivet_Roughness.1001.png
+map_Bump -bm 1.000000 C:/Users/dleon/Proyecto Donkey Kong/configCGIH12/Models/Girder/textures/H_Beam_rivet_Normal.1001.png
