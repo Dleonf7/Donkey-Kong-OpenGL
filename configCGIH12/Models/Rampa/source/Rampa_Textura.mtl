@@ -1,0 +1,16 @@
+# Blender 5.0.1 MTL File: 'VigasRampas.blend'
+# Ruta Universal para carpeta Rampa
+# Ubicación: Rampa/Source/
+# Texturas: Rampa/Textures/
+
+newmtl Material.001
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Untitled_2_DefaultMaterial_BaseColor.png
+map_refl ../textures/Untitled_2_DefaultMaterial_Metallic.png
+map_Bump -bm 1.000000 ../textures/Untitled_2_DefaultMaterial_Normal.png

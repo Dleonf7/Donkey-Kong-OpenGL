@@ -35,8 +35,14 @@ void DoMovement();
 // Camera
 Camera camera(glm::vec3(0.0f, 2.0f, 8.0f));
 bool keys[1024];
+Scene scene;
+
 GLfloat lastX = 400, lastY = 300;
 bool firstMouse = true;
+//Camara tercera persona
+bool thirdPerson = false;
+glm::vec3 tpOffset(0.0f, 0.8f, 1.5f); // Distancia de la cámara respecto a Mario (0.0f, 1.2f, 2.5f)
+
 
 // Light attributes
 glm::vec3 lightPos(2.0f, 3.0f, 4.0f);
@@ -139,7 +145,7 @@ int main()
     //SKYBOX -----------------------------------------------------------------------------------------------------------------------
     
     // Create scene
-    Scene scene;
+  
     scene.Init();
 
     // Projection matrix
@@ -233,6 +239,32 @@ int main()
         DoMovement();
         scene.Update(deltaTime);
 
+    // ---------------------------------------------------------
+    // LÓGICA DE CÁMARA EN TERCERA PERSONA
+    // ---------------------------------------------------------
+        if (thirdPerson) {
+
+            // 1. Definimos el offset base (Atrás y arriba de Mario cuando su rotación es 0)
+            glm::vec3 baseOffset(0.0f, 0.5f, -1.0f);   //0.0f, 1.2f, 2.5f original
+
+            // 2. Creamos una matriz de rotación basada en el giro actual de Mario
+            glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+
+            // 3. Aplicamos la rotación al offset para que la cámara "orbite" a Mario
+            glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(baseOffset, 1.0f));
+
+            // 4. Actualizamos la posición física de la cámara[cite: 6]
+            camera.position = scene.marioPos + rotatedOffset;
+
+            // 5. Sincronizamos la dirección de la cámara con el giro de Mario
+            // -90 es el ángulo por defecto para mirar hacia adelante en Z negativa
+            camera.yaw = 90.0f - scene.marioRotation;
+            camera.pitch = -15.0f; // Inclinación ligera hacia abajo para ver la viga[cite: 6]
+
+            // 6. ¡IMPORTANTE! Refrescamos los vectores de la cámara con los nuevos ángulos[cite: 6]
+            camera.updateCameraVectors();
+        }
+
         // Clear the buffers
         glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -304,6 +336,7 @@ int main()
         scene.RenderGirder(modelShader);
         scene.RenderMario(modelShader);
         scene.RenderBarrel(modelShader);
+        scene.RenderEstructura(modelShader);
 
         //// --------------------------
         //// SKYBOX 
@@ -392,6 +425,27 @@ void DoMovement()
         if (rot > -90.0f)
             rot -= 0.1f;
     }
+
+    // MOVIMIENTO DE MARIO (WSAD + U/P para eje Y)
+    if (keys[GLFW_KEY_W]) scene.marioPos.z -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_S]) scene.marioPos.z += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_A]) scene.marioPos.x -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_D]) scene.marioPos.x += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_U]) scene.marioPos.y += scene.marioSpeed * deltaTime; // Levitación
+    if (keys[GLFW_KEY_P]) scene.marioPos.y -= scene.marioSpeed * deltaTime; // Descenso
+    // ROTACIÓN DE MARIO (Teclas 1 y 2)
+    if (keys[GLFW_KEY_1]) scene.marioRotation += 150.0f * deltaTime; // Gira izquierda
+    if (keys[GLFW_KEY_2]) scene.marioRotation -= 150.0f * deltaTime; // Gira derecha
+
+    // CONTROL DE CÁMARA LIBRE (Solo si no estamos en tercera persona)
+    if (!thirdPerson) {
+        if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
+        if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
+        if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
+        if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
+    }
+
+
 }
 
 // Is called whenever a key is pressed/released via GLFW
@@ -432,6 +486,18 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
     if (keys[GLFW_KEY_K])
     {
         movelightPos2 -= 0.1f;
+    }
+
+    //Camara en tercera persona
+    
+    if (key == GLFW_KEY_C && action == GLFW_PRESS) {
+        thirdPerson = !thirdPerson;
+        std::cout << (thirdPerson ? "Modo: Tercera Persona" : "Modo: Camara Libre") << std::endl;
+    }
+
+    if (key >= 0 && key < 1024) {
+        if (action == GLFW_PRESS) keys[key] = true;
+        else if (action == GLFW_RELEASE) keys[key] = false;
     }
 }
 

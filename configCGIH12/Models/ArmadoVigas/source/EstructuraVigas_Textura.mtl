@@ -1,0 +1,124 @@
+# Blender 5.0.1 MTL File: 'EstructuraVigas.blend'
+# Ruta Universal: ../textures/
+
+# --- GRUPO VIGAS (H_beam) ---
+
+newmtl H_beam
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.001
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.002
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.003
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.004
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.005
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.007
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+newmtl H_beam.008
+map_Kd ../textures/H_Beam_H_beam_BaseColor.1001.png
+map_Ns ../textures/H_Beam_H_beam_Roughness.1001.png
+map_refl ../textures/H_Beam_H_beam_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_H_beam_Normal.1001.png
+
+# --- GRUPO CONEXIONES (connection) ---
+
+newmtl connection
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+map_Kd ../textures/H_Beam_connection_BaseColor.1001.png
+map_Ns ../textures/H_Beam_connection_Roughness.1001.png
+map_refl ../textures/H_Beam_connection_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_connection_Normal.1001.png
+
+newmtl connection.001
+map_Kd ../textures/H_Beam_connection_BaseColor.1001.png
+map_Ns ../textures/H_Beam_connection_Roughness.1001.png
+map_refl ../textures/H_Beam_connection_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_connection_Normal.1001.png
+
+newmtl connection.002
+map_Kd ../textures/H_Beam_connection_BaseColor.1001.png
+map_Ns ../textures/H_Beam_connection_Roughness.1001.png
+map_refl ../textures/H_Beam_connection_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_connection_Normal.1001.png
+
+newmtl connection.003
+map_Kd ../textures/H_Beam_connection_BaseColor.1001.png
+map_Ns ../textures/H_Beam_connection_Roughness.1001.png
+map_refl ../textures/H_Beam_connection_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_connection_Normal.1001.png
+
+# --- GRUPO REMACHES (rivet) ---
+
+newmtl rivet
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+map_Kd ../textures/H_Beam_rivet_BaseColor.1001.png
+map_Ns ../textures/H_Beam_rivet_Roughness.1001.png
+map_refl ../textures/H_Beam_rivet_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_rivet_Normal.1001.png
+
+newmtl rivet.001
+map_Kd ../textures/H_Beam_rivet_BaseColor.1001.png
+map_Ns ../textures/H_Beam_rivet_Roughness.1001.png
+map_refl ../textures/H_Beam_rivet_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_rivet_Normal.1001.png
+
+newmtl rivet.002
+map_Kd ../textures/H_Beam_rivet_BaseColor.1001.png
+map_Ns ../textures/H_Beam_rivet_Roughness.1001.png
+map_refl ../textures/H_Beam_rivet_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_rivet_Normal.1001.png
+
+newmtl rivet.003
+map_Kd ../textures/H_Beam_rivet_BaseColor.1001.png
+map_Ns ../textures/H_Beam_rivet_Roughness.1001.png
+map_refl ../textures/H_Beam_rivet_Metallic.1001.png
+map_Bump -bm 1.000000 ../textures/H_Beam_rivet_Normal.1001.png
