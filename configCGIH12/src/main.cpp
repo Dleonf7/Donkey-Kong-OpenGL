@@ -337,6 +337,11 @@ int main()
         scene.RenderMario(modelShader);
         scene.RenderBarrel(modelShader);
         scene.RenderEstructura(modelShader);
+        scene.DrawDonkeyKong(modelShader);
+        scene.RenderLadder(modelShader);
+        scene.RenderBarricades(modelShader);
+        scene.RenderOilBarrels(modelShader);
+        scene.RenderPeach(modelShader);
 
         //// --------------------------
         //// SKYBOX 
@@ -399,26 +404,26 @@ int main()
 // Moves/alters the camera positions based on user input
 void DoMovement()
 {
-    // Camera controls
-    if (keys[GLFW_KEY_W] || keys[GLFW_KEY_UP])
-    {
-        camera.ProcessKeyboard(FORWARD, deltaTime);
-    }
+    //// Camera controls
+    //if (keys[GLFW_KEY_W] || keys[GLFW_KEY_UP])
+    //{
+    //    camera.ProcessKeyboard(FORWARD, deltaTime);
+    //}
 
-    if (keys[GLFW_KEY_S] || keys[GLFW_KEY_DOWN])
-    {
-        camera.ProcessKeyboard(BACKWARD, deltaTime);
-    }
+    //if (keys[GLFW_KEY_S] || keys[GLFW_KEY_DOWN])
+    //{
+    //    camera.ProcessKeyboard(BACKWARD, deltaTime);
+    //}
 
-    if (keys[GLFW_KEY_A] || keys[GLFW_KEY_LEFT])
-    {
-        camera.ProcessKeyboard(LEFT, deltaTime);
-    }
+    //if (keys[GLFW_KEY_A] || keys[GLFW_KEY_LEFT])
+    //{
+    //    camera.ProcessKeyboard(LEFT, deltaTime);
+    //}
 
-    if (keys[GLFW_KEY_D] || keys[GLFW_KEY_RIGHT])
-    {
-        camera.ProcessKeyboard(RIGHT, deltaTime);
-    }
+    //if (keys[GLFW_KEY_D] || keys[GLFW_KEY_RIGHT])
+    //{
+    //    camera.ProcessKeyboard(RIGHT, deltaTime);
+    //}
 
     if (activanim)
     {
@@ -445,6 +450,15 @@ void DoMovement()
         if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
     }
 
+    //PEACH
+    // Mover Peach (I, K, J, L)
+
+    if (keys[GLFW_KEY_I]) scene.peachPos.z -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
+    if (keys[GLFW_KEY_J]) scene.peachPos.x -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_L]) scene.peachPos.x += 5.0f * deltaTime;
+    
+    //PEACH
 
 }
 
@@ -487,7 +501,21 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
     {
         movelightPos2 -= 0.1f;
     }
+    //PEACH
+    if (key == GLFW_KEY_M && action == GLFW_PRESS) {
+        scene.SavePeachFrame(); // Graba punto actual con 'M'
+    }
 
+    if (key == GLFW_KEY_ENTER && action == GLFW_PRESS) {
+        scene.PlayPeachAnimation(); // Reproduce con 'ENTER' para no chocar con 'P'
+    }
+
+    if (key == GLFW_KEY_BACKSPACE && action == GLFW_PRESS) {
+        scene.ResetPeachFrames();
+    }
+
+    //PEACH
+    
     //Camara en tercera persona
     
     if (key == GLFW_KEY_C && action == GLFW_PRESS) {

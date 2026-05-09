@@ -1,0 +1,14 @@
+# Blender 5.0.1 MTL File: 'BarrilesDK.blend'
+# www.blender.org
+
+newmtl barrel
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+map_Kd ../textures/barrel_Base_Color.png
+map_Ns ../textures/barrel_Roughness.png
+map_refl ../textures/barrel_Metallic.png
+map_Bump -bm 1.000000 ../textures/barrel_Normal.png

@@ -6,6 +6,7 @@
 
 #include "Shader.h"
 #include "Model.h"
+#define MAX_PEACH_FRAMES 10
 
 // Estructura para definir cada pieza del nivel
 struct GirderInfo {
@@ -22,8 +23,32 @@ struct BarrelData {
     glm::vec3 scale;
 };
 
-class Scene
-{
+//Estructura para definir cada escalera
+struct LadderInfo {
+    glm::vec3 position;
+    glm::vec3 rotation;
+    glm::vec3 scale;
+};
+
+struct BarricadeInfo {
+    glm::vec3 position;
+    glm::vec3 rotation;
+    glm::vec3 scale;
+};
+
+struct ProjectileData {
+    glm::vec3 pos;
+    float rot;
+};
+
+struct PeachFrame {
+    glm::vec3 pos;
+    float rotation;
+    glm::vec3 posInc;
+    float rotInc;
+}; 
+
+class Scene {
 public:
     Scene();
     ~Scene();
@@ -37,11 +62,22 @@ public:
     void RenderBarrel(Shader& shader);
     // NUEVO: Método para renderizar el armado del edificio
     void RenderEstructura(Shader& shader);
-    
-    //
+    void DrawDonkeyKong(Shader& shader);
+    void RenderLadder(Shader& shader); // Método público para llamar desde main
+    void RenderBarricades(Shader& shader); // Método para dibujar ambas barricadas
+    void RenderOilBarrels(Shader& shader);
+ 
     glm::vec3 marioPos;
     float marioRotation;
     float marioSpeed;
+
+    void SavePeachFrame();     // Para guardar el estado actual
+    void PlayPeachAnimation(); // Para iniciar la reproducción
+    void RenderPeach(Shader& shader);
+    void ResetPeachFrames();
+    // Variables de control de Peach (públicas para acceso desde main)
+    glm::vec3 peachPos;
+    float peachRotation;
 
 private:
     void DrawBase(Shader& shader);
@@ -51,6 +87,12 @@ private:
     // NUEVO: Función paramétrica para duplicar estructuras
     // Controla columnas (cols), pisos (rows), profundidad (depth) y espaciado
     void DrawBuilding(Shader & shader, int cols, int rows, int depth, glm::vec3 startPos, glm::vec3 spacing, glm::vec3 customScale);
+    void DrawLadder(Shader& shader); // Método interno de dibujo
+    void DrawBarricade1(Shader& shader);
+    void DrawBarricade2(Shader& shader);
+    void DrawOilBarrels(Shader& shader);
+
+    
 
 private:
     Model* girderModel;
@@ -58,6 +100,14 @@ private:
     Model* baseModel;
     Model* barrelModel;
     Model* EstructuraVigas;
+    Model* dkTorso;
+    Model* dkArmR;
+    Model* dkArmL;
+    Model* ladderModel;
+    Model* barricade1Model;
+    Model* barricade2Model;
+    Model* oilBarrelModel;
+    Model* peachModel;
 
     // Contenedor que guardará todas las vigas del primer nivel
     std::vector<GirderInfo> levelGirders;
@@ -70,5 +120,45 @@ private:
     float barrelSpeed; // Velocidad del giro
     bool isAnimationActive;    // Interruptor de animación[cite: 11]
     // ==========================================
+    
+    //Donkey Kong Variables de control
+    float dkArmAngle; // Ángulo para animar el movimiento de los brazos
+    glm::vec3 dkPos;  // Posición global de Donkey Kong en el nivel
+    float dkRotation; // Ángulo de rotación para Donkey Kong
 
+    // Control de Proximidad
+    float detectionRadius = 8.0f;
+    bool isDkAnimated = false;
+
+    // Barril Proyectil (Independiente)
+    glm::vec3 projectilePos;
+    float projectileRot = 0.0f;
+    bool isProjectileActive = false;
+    // =========================================================
+    
+    // Contenedor para las escaleras
+    std::vector<LadderInfo> levelLadders;
+
+    // Contenedores para las posiciones
+    std::vector<BarricadeInfo> barricade1List;
+    std::vector<BarricadeInfo> barricade2List;
+
+    //Barriles proyectiles constantes
+    std::vector<ProjectileData> activeProjectiles; // Lista de barriles en el aire
+    bool hasThrownThisSwing = false; // Para disparar solo una vez por cada subida de brazos
+    
+    std::vector<BarricadeInfo> oilBarrelsList;
+
+    //PEACH
+    void DrawPeach(Shader& shader);
+
+    // Lógica de Keyframes
+    PeachFrame peachKeyFrames[MAX_PEACH_FRAMES];
+    int peachFrameIndex = 0;
+    int peachPlayIndex = 0;
+    bool isPeachPlaying = false;
+    int i_max_steps = 190; // Según tu archivo KeyFrames.cpp
+    int i_curr_steps = 0;
+
+    void InterpolatePeach();
 };
