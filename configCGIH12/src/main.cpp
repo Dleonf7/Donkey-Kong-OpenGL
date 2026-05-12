@@ -466,10 +466,10 @@ void DoMovement()
     }
 
     // MOVIMIENTO DE MARIO (WSAD + U/P para eje Y)
-    if (keys[GLFW_KEY_W]) scene.marioPos.z -= scene.marioSpeed * deltaTime;
-    if (keys[GLFW_KEY_S]) scene.marioPos.z += scene.marioSpeed * deltaTime;
-    if (keys[GLFW_KEY_A]) scene.marioPos.x -= scene.marioSpeed * deltaTime;
-    if (keys[GLFW_KEY_D]) scene.marioPos.x += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_S]) scene.marioPos.z -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_W]) scene.marioPos.z += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_D]) scene.marioPos.x -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_A]) scene.marioPos.x += scene.marioSpeed * deltaTime;
     if (keys[GLFW_KEY_U]) scene.marioPos.y += scene.marioSpeed * deltaTime; // Levitación
     if (keys[GLFW_KEY_P]) scene.marioPos.y -= scene.marioSpeed * deltaTime; // Descenso
     // ROTACIÓN DE MARIO (Teclas 1 y 2)
