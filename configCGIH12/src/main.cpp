@@ -24,7 +24,7 @@
 #include "stb_image.h"
 
 // Properties
-const GLuint WIDTH = 800, HEIGHT = 600;
+const GLuint WIDTH = 1200, HEIGHT = 720;
 int SCREEN_WIDTH, SCREEN_HEIGHT;
 
 // Function prototypes
@@ -37,7 +37,7 @@ Camera camera(glm::vec3(0.0f, 2.0f, 8.0f));
 bool keys[1024];
 Scene scene;
 
-GLfloat lastX = 400, lastY = 300;
+GLfloat lastX = 640, lastY = 360;
 bool firstMouse = true;
 //Camara tercera persona
 //bool thirdPerson = false;
