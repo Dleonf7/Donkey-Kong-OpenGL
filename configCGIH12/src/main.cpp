@@ -40,7 +40,9 @@ Scene scene;
 GLfloat lastX = 400, lastY = 300;
 bool firstMouse = true;
 //Camara tercera persona
-bool thirdPerson = false;
+//bool thirdPerson = false;
+int cameraMode = 0; // 0: Libre, 1: Tercera Persona, 2: Primera Persona
+
 glm::vec3 tpOffset(0.0f, 0.8f, 1.5f); // Distancia de la cámara respecto a Mario (0.0f, 1.2f, 2.5f)
 
 
@@ -242,28 +244,60 @@ int main()
     // ---------------------------------------------------------
     // LÓGICA DE CÁMARA EN TERCERA PERSONA
     // ---------------------------------------------------------
-        if (thirdPerson) {
+        //if (thirdPerson) {
 
-            // 1. Definimos el offset base (Atrás y arriba de Mario cuando su rotación es 0)
-            glm::vec3 baseOffset(0.0f, 0.5f, -1.0f);   //0.0f, 1.2f, 2.5f original
+        //    // 1. Definimos el offset base (Atrás y arriba de Mario cuando su rotación es 0)
+        //    glm::vec3 baseOffset(0.0f, 0.5f, -1.0f);   //0.0f, 1.2f, 2.5f original
 
-            // 2. Creamos una matriz de rotación basada en el giro actual de Mario
+        //    // 2. Creamos una matriz de rotación basada en el giro actual de Mario
+        //    glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+
+        //    // 3. Aplicamos la rotación al offset para que la cámara "orbite" a Mario
+        //    glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(baseOffset, 1.0f));
+
+        //    // 4. Actualizamos la posición física de la cámara[cite: 6]
+        //    camera.position = scene.marioPos + rotatedOffset;
+
+        //    // 5. Sincronizamos la dirección de la cámara con el giro de Mario
+        //    // -90 es el ángulo por defecto para mirar hacia adelante en Z negativa
+        //    camera.yaw = 90.0f - scene.marioRotation;
+        //    camera.pitch = -15.0f; // Inclinación ligera hacia abajo para ver la viga[cite: 6]
+
+        //    // 6. ¡IMPORTANTE! Refrescamos los vectores de la cámara con los nuevos ángulos[cite: 6]
+        //    camera.updateCameraVectors();
+        //}
+
+        // ---------------------------------------------------------
+// LÓGICA DE CÁMARAS (MODOS 1 Y 2)
+// ---------------------------------------------------------
+        if (cameraMode == 1) { // TERCERA PERSONA
+            glm::vec3 baseOffset(0.0f, 0.5f, -1.0f);
             glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
-
-            // 3. Aplicamos la rotación al offset para que la cámara "orbite" a Mario
             glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(baseOffset, 1.0f));
 
-            // 4. Actualizamos la posición física de la cámara[cite: 6]
             camera.position = scene.marioPos + rotatedOffset;
-
-            // 5. Sincronizamos la dirección de la cámara con el giro de Mario
-            // -90 es el ángulo por defecto para mirar hacia adelante en Z negativa
             camera.yaw = 90.0f - scene.marioRotation;
-            camera.pitch = -15.0f; // Inclinación ligera hacia abajo para ver la viga[cite: 6]
-
-            // 6. ¡IMPORTANTE! Refrescamos los vectores de la cámara con los nuevos ángulos[cite: 6]
+            camera.pitch = -15.0f; // Mirar un poco hacia abajo
             camera.updateCameraVectors();
         }
+        else if (cameraMode == 2) { // PRIMERA PERSONA
+            // 1. Posicionamos la cámara justo en la cabeza de Mario
+            // El offset (0.0, 0.8, 0.1) pone la cámara a la altura de los ojos y ligeramente al frente
+            glm::vec3 headOffset(0.0f, 0.8f, 0.1f);
+
+            // 2. Rotamos el offset según hacia donde mira Mario
+            glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+            glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(headOffset, 1.0f));
+
+            camera.position = scene.marioPos + rotatedOffset;
+
+            // 3. Sincronizamos la vista con la rotación de Mario
+            camera.yaw = 90.0f - scene.marioRotation;
+            camera.pitch = 0.0f; // Mirar recto hacia adelante
+            camera.updateCameraVectors();
+        }
+
+
 
         // Clear the buffers
         glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
@@ -443,12 +477,22 @@ void DoMovement()
     if (keys[GLFW_KEY_2]) scene.marioRotation -= 150.0f * deltaTime; // Gira derecha
 
     // CONTROL DE CÁMARA LIBRE (Solo si no estamos en tercera persona)
-    if (!thirdPerson) {
+    //if (!thirdPerson) {
+    //    if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
+    //    if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
+    //    if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
+    //    if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
+    //}
+
+    
+    // CONTROL DE CÁMARA LIBRE (Solo si cameraMode es 0)
+    if (cameraMode == 0) {
         if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
         if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
         if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
         if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
     }
+
 
     //PEACH
     // Mover Peach (I, K, J, L)
@@ -518,16 +562,26 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
     
     //Camara en tercera persona
     
-    if (key == GLFW_KEY_C && action == GLFW_PRESS) {
-        thirdPerson = !thirdPerson;
-        std::cout << (thirdPerson ? "Modo: Tercera Persona" : "Modo: Camara Libre") << std::endl;
-    }
+    //if (key == GLFW_KEY_C && action == GLFW_PRESS) {
+    //    thirdPerson = !thirdPerson;
+    //    std::cout << (thirdPerson ? "Modo: Tercera Persona" : "Modo: Camara Libre") << std::endl;
+    //}
 
-    if (key >= 0 && key < 1024) {
-        if (action == GLFW_PRESS) keys[key] = true;
-        else if (action == GLFW_RELEASE) keys[key] = false;
+    //if (key >= 0 && key < 1024) {
+    //    if (action == GLFW_PRESS) keys[key] = true;
+    //    else if (action == GLFW_RELEASE) keys[key] = false;
+    //}
+
+    if (key == GLFW_KEY_C && action == GLFW_PRESS) {
+        cameraMode = (cameraMode + 1) % 3; // Cicla entre 0, 1 y 2
+
+        if (cameraMode == 0) std::cout << "Modo: Camara Libre" << std::endl;
+        else if (cameraMode == 1) std::cout << "Modo: Tercera Persona" << std::endl;
+        else if (cameraMode == 2) std::cout << "Modo: Primera Persona" << std::endl;
     }
 }
+
+
 
 void MouseCallback(GLFWwindow* window, double xPos, double yPos)
 {

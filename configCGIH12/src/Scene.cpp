@@ -113,7 +113,7 @@ void Scene::Init()
     std::cout << "Modelo de barril de aceite cargado." << std::endl;
     //-----------------PEACH----------------------
     peachModel = new Model((char*)"Models/Peach/source/peach_texturizada.obj");
-    peachPos = glm::vec3(-2.0f, 7.5f, 11.5f); // Posición en la cima
+    peachPos = glm::vec3(2.0f, 7.3f, 3.5f); // Posición en la cima
     peachRotation = 0.0f;
 
     // Inicializar el arreglo de frames
@@ -770,7 +770,7 @@ void Scene::DrawPeach(Shader& shader) {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, this->peachPos);
     model = glm::rotate(model, glm::radians(this->peachRotation), glm::vec3(0, 1, 0));
-    model = glm::scale(model, glm::vec3(0.05f)); // Escala similar a Mario
+    model = glm::scale(model, glm::vec3(0.02f)); // Escala similar a Mario
 
     glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
     peachModel->Draw(shader);
