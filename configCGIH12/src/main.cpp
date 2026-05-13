@@ -107,7 +107,7 @@ int main()
     glBindTexture(GL_TEXTURE_2D, skyboxTexture);
 
     int w, h, ch;
-    unsigned char* data = SOIL_load_image("SkyBox/fondo.png", &w, &h, &ch, SOIL_LOAD_AUTO);
+    unsigned char* data = SOIL_load_image("SkyBox/fondo4.png", &w, &h, &ch, SOIL_LOAD_AUTO);
     if (data) {
         std::cout << "[EXITO] Imagen de cielo cargada correctamente." << std::endl;
         GLenum format = (ch == 4) ? GL_RGBA : GL_RGB;
