@@ -46,7 +46,7 @@ struct PeachFrame {
     float rotation;
     glm::vec3 posInc;
     float rotInc;
-}; 
+};
 
 class Scene {
 public:
@@ -58,7 +58,7 @@ public:
 
     void RenderBase(Shader& shader);
     void RenderGirder(Shader& shader);
-    void RenderMario(Shader& shader);
+    void RenderMario(Shader& shader); // Solucionado el error de no miembro
     void RenderBarrel(Shader& shader);
     // NUEVO: Método para renderizar el armado del edificio
     void RenderEstructura(Shader& shader);
@@ -67,7 +67,11 @@ public:
     void RenderBarricades(Shader& shader); // Método para dibujar ambas barricadas
     void RenderOilBarrels(Shader& shader);
     void RenderLoza(Shader& shader);
- 
+
+    // --- MÉTODOS DE DIBUJO MOVIDOS A PUBLIC ---
+    void DrawMario(Shader& shader);
+    void DrawPeach(Shader& shader);
+
     glm::vec3 marioPos;
     float marioRotation;
     float marioSpeed;
@@ -86,17 +90,15 @@ public:
 private:
     void DrawBase(Shader& shader);
     void DrawGirder(Shader& shader);
-    void DrawMario(Shader& shader);
     void DrawBarrel(Shader& shader);
     // NUEVO: Función paramétrica para duplicar estructuras
     // Controla columnas (cols), pisos (rows), profundidad (depth) y espaciado
-    void DrawBuilding(Shader & shader, int cols, int rows, int depth, glm::vec3 startPos, glm::vec3 spacing, glm::vec3 customScale);
+    void DrawBuilding(Shader& shader, int cols, int rows, int depth, glm::vec3 startPos, glm::vec3 spacing, glm::vec3 customScale);
     void DrawLadder(Shader& shader); // Método interno de dibujo
     void DrawBarricade1(Shader& shader);
     void DrawBarricade2(Shader& shader);
     void DrawOilBarrels(Shader& shader);
 
-    
 
 private:
     Model* girderModel;
@@ -122,11 +124,11 @@ private:
 
     // Variables de Animación
     // ==========================================
-    float barrelRotation; // Ángulo que aumentará con el tiempo[cite: 10]
+    float barrelRotation; // Ángulo que aumentará con el tiempo
     float barrelSpeed; // Velocidad del giro
-    bool isAnimationActive;    // Interruptor de animación[cite: 11]
+    bool isAnimationActive;    // Interruptor de animación
     // ==========================================
-    
+
     //Donkey Kong Variables de control
     float dkArmAngle; // Ángulo para animar el movimiento de los brazos
     glm::vec3 dkPos;  // Posición global de Donkey Kong en el nivel
@@ -141,7 +143,7 @@ private:
     float projectileRot = 0.0f;
     bool isProjectileActive = false;
     // =========================================================
-    
+
     // Contenedor para las escaleras
     std::vector<LadderInfo> levelLadders;
 
@@ -152,11 +154,8 @@ private:
     //Barriles proyectiles constantes
     std::vector<ProjectileData> activeProjectiles; // Lista de barriles en el aire
     bool hasThrownThisSwing = false; // Para disparar solo una vez por cada subida de brazos
-    
-    std::vector<BarricadeInfo> oilBarrelsList;
 
-    //PEACH
-    void DrawPeach(Shader& shader);
+    std::vector<BarricadeInfo> oilBarrelsList;
 
     // Lógica de Keyframes
     PeachFrame peachKeyFrames[MAX_PEACH_FRAMES];
@@ -175,5 +174,5 @@ private:
 
     //Loza
     std::vector<BarricadeInfo> lozaList; // Lista para manejar múltiples lozas
-    void DrawLoza(Shader& shader);   
+    void DrawLoza(Shader& shader);
 };

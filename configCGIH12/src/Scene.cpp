@@ -241,13 +241,22 @@ void Scene::DrawGirder(Shader& shader)
 
 void Scene::DrawMario(Shader& shader)
 {
+    // --- LUZ Y BRILLO DE MARIO ---
+    glUniform3f(glGetUniformLocation(shader.Program, "light2.position"), this->marioPos.x, this->marioPos.y + 1.5f, this->marioPos.z);
+    glUniform3f(glGetUniformLocation(shader.Program, "light2.ambient"), 0.8f, 0.8f, 0.8f);
+    glUniform3f(glGetUniformLocation(shader.Program, "light2.diffuse"), 15.0f, 15.0f, 12.0f);
+    glUniform3f(glGetUniformLocation(shader.Program, "light2.specular"), 1.0f, 1.0f, 1.0f);
+
     glm::mat4 model(1.0f);
     // TRASLACIÓN: Permite el movimiento dinámico basado en variables de control
     model = glm::translate(model, this->marioPos);
     model = glm::rotate(model, glm::radians(marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
     model = glm::scale(model, glm::vec3(0.05f, 0.05f, 0.05f));
     glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+
+    glUniform1i(glGetUniformLocation(shader.Program, "isMario"), true);
     marioModel->Draw(shader);
+    glUniform1i(glGetUniformLocation(shader.Program, "isMario"), false);
 }
 
 void Scene::DrawBarrel(Shader& shader) {
@@ -298,7 +307,7 @@ void Scene::Update(float dt) {
     }
 
     // Actualización física de los proyectiles lanzados (movimiento horizontal constante)
-    for (int i = 0; i < activeProjectiles.size(); i++) {
+    for (size_t i = 0; i < activeProjectiles.size(); i++) {
         activeProjectiles[i].pos.x += 6.0f * dt;
         activeProjectiles[i].rot += 500.0f * dt;
 
@@ -317,28 +326,28 @@ void Scene::Update(float dt) {
         if (barrel.position.z > 4.75f && barrel.position.z < 4.85f) {
             barrel.position.x += 3.5f * dt;
             float deltaX = barrel.position.x - (-8.0f);
-            barrel.position.y = 1.1f + tan(glm::radians(-6.0f)) * deltaX;
+            barrel.position.y = 1.1f + (float)tan(glm::radians(-6.0f)) * deltaX;
             if (barrel.position.x > 4.0f) barrel.position.x = -8.0f;
         }
         // RAMPA 4: Movimiento en sentido opuesto (hacia la izquierda)
         else if (barrel.position.z > 6.4f && barrel.position.z < 6.6f) {
             barrel.position.x -= 3.5f * dt;
             float deltaX = barrel.position.x - 4.0f;
-            barrel.position.y = 2.3f + tan(glm::radians(6.0f)) * deltaX;
+            barrel.position.y = 2.3f + (float)tan(glm::radians(6.0f)) * deltaX;
             if (barrel.position.x < -8.0f) barrel.position.x = 4.0f;
         }
         // RAMPA 5: Mismo eje Z que Rampa 3 pero diferente altura base
         else if (barrel.position.z > 4.86f && barrel.position.z < 4.95f) {
             barrel.position.x += 3.5f * dt;
             float deltaX = barrel.position.x - (-8.0f);
-            barrel.position.y = 4.6f + tan(glm::radians(-6.0f)) * deltaX;
+            barrel.position.y = 4.6f + (float)tan(glm::radians(-6.0f)) * deltaX;
             if (barrel.position.x > 4.0f) barrel.position.x = -8.0f;
         }
         // RAMPA 6: Nivel superior
         else if (barrel.position.z > 5.9f && barrel.position.z < 6.6f) {
             barrel.position.x -= 3.5f * dt;
             float deltaX = barrel.position.x - 4.0f;
-            barrel.position.y = 5.8f + tan(glm::radians(6.0f)) * deltaX;
+            barrel.position.y = 5.8f + (float)tan(glm::radians(6.0f)) * deltaX;
             if (barrel.position.x < -8.0f) barrel.position.x = 4.0f;
         }
     }

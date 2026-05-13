@@ -1,23 +1,14 @@
 #version 330 core
-out vec4 FragColor;
-in vec3 WorldPos;
-uniform sampler2D equirectangularMap;
+out vec4 color;
+in vec3 TexCoords;
 
-const vec2 invAtan = vec2(0.1591, 0.3183);
-vec2 SampleEquirectangular(vec3 v) {
-    vec2 uv = vec2(atan(v.z, v.x), asin(v.y));
-    uv *= invAtan;
-    uv += 0.5;
-    return uv;
-}
+uniform sampler2D skybox;
 
-void main() {		
-    vec2 uv = SampleEquirectangular(normalize(WorldPos));
-    vec3 color = texture(equirectangularMap, uv).rgb;
-
-    // Tone mapping y corrección gamma para HDR
-    color = color / (color + vec3(1.0));
-    color = pow(color, vec3(1.0/2.2)); 
-
-    FragColor = vec4(color, 1.0);
+void main()
+{
+    // Matemáticas para envolver tu imagen 2D (fondo.png) alrededor de un cubo 3D
+    vec3 norm = normalize(TexCoords);
+    vec2 uv = vec2(atan(norm.z, norm.x) / (2.0 * 3.14159265) + 0.5, asin(norm.y) / 3.14159265 + 0.5);
+    
+    color = texture(skybox, uv);
 }
