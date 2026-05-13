@@ -75,8 +75,8 @@ int main()
     std::cout << "[INFO] Compilando Shaders (Rutas Originales)..." << std::endl;
     // ========================================================
     // RUTAS ORIGINALES: Los lee sueltos desde la carpeta actual
-    Shader lightingShader("lighting.vs", "lighting.frag");
-    Shader skyboxShader("skybox.vs", "skybox.frag");
+    Shader lightingShader("Shader/lighting.vs", "Shader/lighting.frag");
+    Shader skyboxShader("Shader/skybox.vs", "Shader/skybox.frag");
     // ========================================================
 
     std::cout << "[INFO] Empezando a cargar modelos pesados..." << std::endl;
@@ -160,6 +160,7 @@ int main()
 
         glDepthFunc(GL_LEQUAL);
         skyboxShader.Use();
+        glUniform1i(glGetUniformLocation(skyboxShader.Program, "skybox"), 0);
         glm::mat4 skyView = glm::mat4(glm::mat3(camera.GetViewMatrix()));
         glUniformMatrix4fv(glGetUniformLocation(skyboxShader.Program, "view"), 1, GL_FALSE, glm::value_ptr(skyView));
         glUniformMatrix4fv(glGetUniformLocation(skyboxShader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
