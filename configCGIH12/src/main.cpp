@@ -20,7 +20,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 // Other Libs
-#include "SOIL2/SOIL2.h" 
+#include "SOIL2/SOIL2.h"
 
 // Properties
 const GLuint WIDTH = 1200, HEIGHT = 720;
@@ -40,13 +40,21 @@ GLfloat lastX = 640, lastY = 360;
 bool firstMouse = true;
 
 //Camaras en diferentes vistas
-int cameraMode = 0;
+int cameraMode = 0; // 0: Libre, 1: Tercera Persona, 2: Primera Persona
 
-glm::vec3 tpOffset(0.0f, 0.8f, 1.5f);
+glm::vec3 tpOffset(0.0f, 0.8f, 1.5f); // Distancia de la cámara respecto a Mario
 
-// Variables para luces móviles
-GLfloat movelightPos = 0.0f;
-GLfloat movelightPos2 = 0.0f;
+// Light attributes
+glm::vec3 lightPos(2.0f, 3.0f, 4.0f);
+glm::vec3 lightPos2(-2.0f, 2.0f, 2.0f);
+float movelightPos = 0.0f;
+float movelightPos2 = 0.0f;
+
+GLfloat deltaTime = 0.0f;
+GLfloat lastFrame = 0.0f;
+
+float rot = 0.0f;
+bool activanim = false;
 
 int main()
 {
@@ -55,37 +63,44 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 
-    GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "Mario Night Scene", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "Donkey Kong - Escena Completa", nullptr, nullptr);
+    if (nullptr == window) {
+        std::cout << "Failed to create GLFW window" << std::endl;
+        glfwTerminate();
+        return EXIT_FAILURE;
+    }
+
     glfwMakeContextCurrent(window);
+    glfwGetFramebufferSize(window, &SCREEN_WIDTH, &SCREEN_HEIGHT);
 
     glfwSetKeyCallback(window, KeyCallback);
     glfwSetCursorPosCallback(window, MouseCallback);
 
-    // Dejo el cursor libre durante la carga para que no sientas que se trabó tu PC
-    // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); 
-
     glewExperimental = GL_TRUE;
-    glewInit();
+    if (GLEW_OK != glewInit()) {
+        std::cout << "Failed to initialize GLEW" << std::endl;
+        glfwTerminate();
+        return EXIT_FAILURE;
+    }
 
-    glViewport(0, 0, WIDTH, HEIGHT);
+    glViewport(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
     glEnable(GL_DEPTH_TEST);
 
-    std::cout << "[INFO] Compilando Shaders (Rutas Originales)..." << std::endl;
-    // ========================================================
-    // RUTAS ORIGINALES: Los lee sueltos desde la carpeta actual
+    std::cout << "[INFO] Compilando TODOS los Shaders..." << std::endl;
+    // =========================================================================
+    // AQUÍ RECUPERAMOS TUS 3 SHADERS ORIGINALES + EL DEL CIELO
+    // =========================================================================
+    Shader lampshader("Shader/lamp.vs", "Shader/lamp.frag");
     Shader lightingShader("Shader/lighting.vs", "Shader/lighting.frag");
+    Shader modelShader("Shader/modelLoading.vs", "Shader/modelLoading.frag");
     Shader skyboxShader("Shader/skybox.vs", "Shader/skybox.frag");
-    // ========================================================
 
-    std::cout << "[INFO] Empezando a cargar modelos pesados..." << std::endl;
-    std::cout << "[ALERTA] LA PANTALLA SE PONDRA BLANCA. NO DES CLIC, SOLO ESPERA UNOS 40 SEGUNDOS..." << std::endl;
-
-    scene.Init(); // Aquí es donde se tarda mucho leyendo los .obj
-
-    std::cout << "[INFO] ¡Modelos cargados con éxito!" << std::endl;
-
+    // =========================================================================
+    // CARGA DE IMAGEN DEL CIELO ESTRELLADO (SOIL2)
+    // =========================================================================
     std::cout << "[INFO] Cargando textura de cielo nocturno..." << std::endl;
     GLuint skyboxTexture;
     glGenTextures(1, &skyboxTexture);
@@ -94,7 +109,7 @@ int main()
     int w, h, ch;
     unsigned char* data = SOIL_load_image("SkyBox/fondo.png", &w, &h, &ch, SOIL_LOAD_AUTO);
     if (data) {
-        std::cout << "[INFO] Imagen cargada correctamente." << std::endl;
+        std::cout << "[EXITO] Imagen de cielo cargada correctamente." << std::endl;
         GLenum format = (ch == 4) ? GL_RGBA : GL_RGB;
         glTexImage2D(GL_TEXTURE_2D, 0, format, w, h, 0, format, GL_UNSIGNED_BYTE, data);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -104,104 +119,249 @@ int main()
         SOIL_free_image_data(data);
     }
     else {
-        std::cout << "[ERROR] No se pudo encontrar SkyBox/fondo.png" << std::endl;
+        std::cout << "[ERROR] Fallo al cargar SkyBox/fondo.png" << std::endl;
     }
 
-    float skyboxVertices[] = {
-        -1.0f,  1.0f, -1.0f,  -1.0f, -1.0f, -1.0f,   1.0f, -1.0f, -1.0f,
-         1.0f, -1.0f, -1.0f,   1.0f,  1.0f, -1.0f,  -1.0f,  1.0f, -1.0f,
-        -1.0f, -1.0f,  1.0f,  -1.0f, -1.0f, -1.0f,  -1.0f,  1.0f, -1.0f,
-        -1.0f,  1.0f, -1.0f,  -1.0f,  1.0f,  1.0f,  -1.0f, -1.0f,  1.0f,
-         1.0f, -1.0f, -1.0f,   1.0f, -1.0f,  1.0f,   1.0f,  1.0f,  1.0f,
-         1.0f,  1.0f,  1.0f,   1.0f,  1.0f, -1.0f,   1.0f, -1.0f, -1.0f,
-        -1.0f, -1.0f,  1.0f,  -1.0f,  1.0f,  1.0f,   1.0f,  1.0f,  1.0f,
-         1.0f,  1.0f,  1.0f,   1.0f, -1.0f,  1.0f,  -1.0f, -1.0f,  1.0f,
-        -1.0f,  1.0f, -1.0f,   1.0f,  1.0f, -1.0f,   1.0f,  1.0f,  1.0f,
-         1.0f,  1.0f,  1.0f,  -1.0f,  1.0f,  1.0f,  -1.0f,  1.0f, -1.0f,
-        -1.0f, -1.0f, -1.0f,  -1.0f, -1.0f,  1.0f,   1.0f, -1.0f, -1.0f,
-         1.0f, -1.0f, -1.0f,  -1.0f, -1.0f,  1.0f,   1.0f, -1.0f,  1.0f
+    // Geometría para las lámparas y el cielo
+    float vertices[] = {
+        // Back face
+        -0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+         0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+         0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+         0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+        -0.5f,  0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
+        // Front face
+        -0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+         0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+         0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+         0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+        -0.5f,  0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f,  0.0f,  1.0f,
+        // Left face
+        -0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+        -0.5f,  0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+        -0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+        -0.5f, -0.5f, -0.5f, -1.0f,  0.0f,  0.0f,
+        -0.5f, -0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+        -0.5f,  0.5f,  0.5f, -1.0f,  0.0f,  0.0f,
+        // Right face
+         0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+         0.5f,  0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+         0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+         0.5f, -0.5f, -0.5f,  1.0f,  0.0f,  0.0f,
+         0.5f, -0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+         0.5f,  0.5f,  0.5f,  1.0f,  0.0f,  0.0f,
+         // Bottom face
+         -0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+          0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+          0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+          0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+         -0.5f, -0.5f,  0.5f,  0.0f, -1.0f,  0.0f,
+         -0.5f, -0.5f, -0.5f,  0.0f, -1.0f,  0.0f,
+         // Top face
+         -0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+          0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f,
+          0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+          0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+         -0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
+         -0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f
     };
-    GLuint skyVAO, skyVBO;
-    glGenVertexArrays(1, &skyVAO);
-    glGenBuffers(1, &skyVBO);
-    glBindVertexArray(skyVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, skyVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 
+    GLuint VBO, VAO;
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (GLvoid*)0);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (GLvoid*)(3 * sizeof(GLfloat)));
+    glEnableVertexAttribArray(1);
+    glBindVertexArray(0);
+
+    std::cout << "[INFO] Cargando modelos pesados. Por favor espera..." << std::endl;
+    scene.Init();
     std::cout << "[INFO] TODO LISTO. Entrando al entorno 3D..." << std::endl;
 
     while (!glfwWindowShouldClose(window))
     {
-        float currentFrame = glfwGetTime();
-        DoMovement();
+        GLfloat currentFrame = glfwGetTime();
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
 
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glfwPollEvents();
+        DoMovement();
+        scene.Update(deltaTime);
+
+        // LÓGICA DE CÁMARAS (Tercera y Primera Persona)
+        if (cameraMode == 1) {
+            glm::vec3 baseOffset(0.0f, 0.5f, -1.0f);
+            glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+            glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(baseOffset, 1.0f));
+            camera.position = scene.marioPos + rotatedOffset;
+            camera.yaw = 90.0f - scene.marioRotation;
+            camera.pitch = -15.0f;
+            camera.updateCameraVectors();
+        }
+        else if (cameraMode == 2) {
+            glm::vec3 headOffset(0.0f, 0.8f, 0.1f);
+            glm::mat4 rotationMat = glm::rotate(glm::mat4(1.0f), glm::radians(scene.marioRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+            glm::vec3 rotatedOffset = glm::vec3(rotationMat * glm::vec4(headOffset, 1.0f));
+            camera.position = scene.marioPos + rotatedOffset;
+            camera.yaw = 90.0f - scene.marioRotation;
+            camera.pitch = 0.0f;
+            camera.updateCameraVectors();
+        }
+
+        glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glm::mat4 projection = glm::perspective(camera.zoom, (float)WIDTH / (float)HEIGHT, 0.1f, 100.0f);
+        glm::mat4 projection = glm::perspective(camera.GetZoom(), (float)SCREEN_WIDTH / (float)SCREEN_HEIGHT, 0.1f, 100.0f);
         glm::mat4 view = camera.GetViewMatrix();
 
+        // ---------------------------------------------------------
+        // 1. SHADER DE ILUMINACIÓN Y MATERIALES (El que recuperamos)
+        // ---------------------------------------------------------
         lightingShader.Use();
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.position"), lightPos.x + movelightPos, lightPos.y + movelightPos, lightPos.z + movelightPos);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "viewPos"), camera.GetPosition().x, camera.GetPosition().y, camera.GetPosition().z);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.position"), lightPos2.x + movelightPos2, lightPos2.y + movelightPos2, lightPos2.z + movelightPos2);
+
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.ambient"), 0.25f, 0.25f, 0.25f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.diffuse"), 0.85f, 0.75f, 0.55f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.specular"), 0.3f, 0.3f, 0.3f);
+
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.ambient"), 0.1f, 0.1f, 0.15f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.diffuse"), 0.5f, 0.5f, 0.8f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.specular"), 0.2f, 0.2f, 0.2f);
+
         glUniformMatrix4fv(glGetUniformLocation(lightingShader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
         glUniformMatrix4fv(glGetUniformLocation(lightingShader.Program, "view"), 1, GL_FALSE, glm::value_ptr(view));
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "viewPos"), camera.position.x, camera.position.y, camera.position.z);
 
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.position"), 0.0f, 10.0f, 0.0f);
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.ambient"), 0.2f, 0.2f, 0.3f);
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.diffuse"), 0.5f, 0.5f, 0.6f);
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.specular"), 1.0f, 1.0f, 1.0f);
+        // ESTOS SON LOS MATERIALES QUE FALTABAN PARA QUE SE VIERA EL COLOR
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "material.ambient"), 0.65f, 0.65f, 0.65f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "material.diffuse"), 0.75f, 0.75f, 0.75f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "material.specular"), 0.25f, 0.25f, 0.25f);
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "material.shininess"), 8.0f);
 
-        scene.RenderGirder(lightingShader);
-        scene.DrawMario(lightingShader);
-        scene.DrawPeach(lightingShader);
-        scene.RenderBase(lightingShader);
+        // ---------------------------------------------------------
+        // 2. RENDERIZADO DE LA ESCENA USANDO EL modelShader ORIGINAL
+        // ---------------------------------------------------------
+        modelShader.Use();
+        glUniformMatrix4fv(glGetUniformLocation(modelShader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
+        glUniformMatrix4fv(glGetUniformLocation(modelShader.Program, "view"), 1, GL_FALSE, glm::value_ptr(view));
 
+        scene.RenderBase(modelShader);
+        scene.RenderGirder(modelShader);
+        scene.RenderMario(modelShader);
+        scene.RenderBarrel(modelShader);
+        scene.RenderEstructura(modelShader);
+        scene.DrawDonkeyKong(modelShader);
+        scene.RenderLadder(modelShader);
+        scene.RenderBarricades(modelShader);
+        scene.RenderOilBarrels(modelShader);
+        scene.RenderPeach(modelShader);
+        scene.Rendergrua(modelShader);
+        scene.RenderLoza(modelShader);
+
+        // MUY IMPORTANTE: Limpiar texturas de los modelos
+        glBindTexture(GL_TEXTURE_2D, 0);
+
+        // ---------------------------------------------------------
+        // 3. RENDERIZADO DEL CIELO (SKYBOX) AL FONDO DE TODO
+        // ---------------------------------------------------------
         glDepthFunc(GL_LEQUAL);
         skyboxShader.Use();
-        glUniform1i(glGetUniformLocation(skyboxShader.Program, "skybox"), 0);
+
         glm::mat4 skyView = glm::mat4(glm::mat3(camera.GetViewMatrix()));
         glUniformMatrix4fv(glGetUniformLocation(skyboxShader.Program, "view"), 1, GL_FALSE, glm::value_ptr(skyView));
         glUniformMatrix4fv(glGetUniformLocation(skyboxShader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
 
-        glBindVertexArray(skyVAO);
+        glUniform1i(glGetUniformLocation(skyboxShader.Program, "equirectangularMap"), 0);
+
+        glBindVertexArray(VAO);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, skyboxTexture);
         glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        // Limpiar textura del cielo
+        glBindTexture(GL_TEXTURE_2D, 0);
         glBindVertexArray(0);
         glDepthFunc(GL_LESS);
 
+        // ---------------------------------------------------------
+        // 4. RENDERIZADO DE LAS LÁMPARAS (CUBOS DE LUZ)
+        // ---------------------------------------------------------
+        lampshader.Use();
+        glUniformMatrix4fv(glGetUniformLocation(lampshader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
+        glUniformMatrix4fv(glGetUniformLocation(lampshader.Program, "view"), 1, GL_FALSE, glm::value_ptr(view));
+
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, lightPos + movelightPos);
+        model = glm::scale(model, glm::vec3(0.2f));
+        glUniformMatrix4fv(glGetUniformLocation(lampshader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        model = glm::mat4(1.0f);
+        model = glm::translate(model, lightPos2 + movelightPos2);
+        model = glm::scale(model, glm::vec3(0.2f));
+        glUniformMatrix4fv(glGetUniformLocation(lampshader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+        glDrawArrays(GL_TRIANGLES, 0, 36);
+
+        glBindVertexArray(0);
+
+        // Intercambio de buffers
         glfwSwapBuffers(window);
-        glfwPollEvents();
     }
 
-    glDeleteVertexArrays(1, &skyVAO);
-    glDeleteBuffers(1, &skyVBO);
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+
     glfwTerminate();
     return 0;
 }
 
 void DoMovement()
 {
-    if (keys[GLFW_KEY_W]) camera.ProcessKeyboard(FORWARD, 0.1f);
-    if (keys[GLFW_KEY_S]) camera.ProcessKeyboard(BACKWARD, 0.1f);
-    if (keys[GLFW_KEY_A]) camera.ProcessKeyboard(LEFT, 0.1f);
-    if (keys[GLFW_KEY_D]) camera.ProcessKeyboard(RIGHT, 0.1f);
+    if (activanim) {
+        if (rot > -90.0f) rot -= 0.1f;
+    }
 
-    if (keys[GLFW_KEY_UP])    scene.marioPos.z -= 0.1f;
-    if (keys[GLFW_KEY_DOWN])  scene.marioPos.z += 0.1f;
-    if (keys[GLFW_KEY_LEFT])  scene.marioPos.x -= 0.1f;
-    if (keys[GLFW_KEY_RIGHT]) scene.marioPos.x += 0.1f;
+    if (keys[GLFW_KEY_S]) scene.marioPos.z -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_W]) scene.marioPos.z += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_D]) scene.marioPos.x -= scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_A]) scene.marioPos.x += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_U]) scene.marioPos.y += scene.marioSpeed * deltaTime;
+    if (keys[GLFW_KEY_P]) scene.marioPos.y -= scene.marioSpeed * deltaTime;
+
+    if (keys[GLFW_KEY_1]) scene.marioRotation += 150.0f * deltaTime;
+    if (keys[GLFW_KEY_2]) scene.marioRotation -= 150.0f * deltaTime;
+
+    if (cameraMode == 0) {
+        if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
+        if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
+        if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
+        if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
+    }
+
+    if (keys[GLFW_KEY_I]) scene.peachPos.z -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
+    if (keys[GLFW_KEY_J]) scene.peachPos.x -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_L]) scene.peachPos.x += 5.0f * deltaTime;
 }
 
 void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode)
 {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+    if (GLFW_KEY_ESCAPE == key && GLFW_PRESS == action)
         glfwSetWindowShouldClose(window, GL_TRUE);
 
-    if (action == GLFW_PRESS) keys[key] = true;
-    else if (action == GLFW_RELEASE) keys[key] = false;
+    if (key >= 0 && key < 1024) {
+        if (action == GLFW_PRESS) keys[key] = true;
+        else if (action == GLFW_RELEASE) keys[key] = false;
+    }
 
     if (keys[GLFW_KEY_O]) movelightPos += 0.1f;
     if (keys[GLFW_KEY_L]) movelightPos -= 0.1f;
@@ -227,9 +387,12 @@ void MouseCallback(GLFWwindow* window, double xPos, double yPos)
         lastY = (GLfloat)yPos;
         firstMouse = false;
     }
+
     GLfloat xOffset = (GLfloat)xPos - lastX;
     GLfloat yOffset = lastY - (GLfloat)yPos;
+
     lastX = (GLfloat)xPos;
     lastY = (GLfloat)yPos;
+
     camera.ProcessMouseMovement(xOffset, yOffset);
 }
