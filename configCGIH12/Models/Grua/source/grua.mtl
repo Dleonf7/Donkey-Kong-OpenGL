@@ -1,0 +1,86 @@
+# Blender 5.0.1 MTL File: 'None'
+# www.blender.org
+
+newmtl BUCKET
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_BUCKET_BaseColor.png
+map_Ns ../textures/Tower_crane_BUCKET_Roughness.png
+map_refl ../textures/Tower_crane_BUCKET_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_BUCKET_Normal.png
+
+newmtl CONCRETE
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_CONCRETE_BaseColor.png
+map_Ns ../textures/Tower_crane_CONCRETE_Roughness.png
+map_refl ../textures/Tower_crane_CONCRETE_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_CONCRETE_Normal.png
+
+newmtl GLASS
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_GLASS_BaseColor.png
+map_Ns ../textures/Tower_crane_GLASS_Roughness.png
+map_refl ../textures/Tower_crane_GLASS_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_GLASS_Normal.png
+
+newmtl IRON
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_IRON_BaseColor.png
+map_Ns ../textures/Tower_crane_IRON_Roughness.png
+map_refl ../textures/Tower_crane_IRON_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_IRON_Normal.png
+
+newmtl ROPE
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_ROPE_BaseColor.png
+map_Ns ../textures/Tower_crane_ROPE_Roughness.png
+map_refl ../textures/Tower_crane_ROPE_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_ROPE_Normal.png
+
+newmtl UV
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_UV_BaseColor.png
+map_Ns ../textures/Tower_crane_UV_Roughness.png
+map_refl ../textures/Tower_crane_UV_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_UV_Normal.png
+
+newmtl frame
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/Tower_crane_frame_BaseColor.png
+map_Ns ../textures/Tower_crane_frame_Roughness.png
+map_refl ../textures/Tower_crane_frame_Metallic.png
+map_Bump -bm 1.000000 ../textures/Tower_crane_frame_Normal.png

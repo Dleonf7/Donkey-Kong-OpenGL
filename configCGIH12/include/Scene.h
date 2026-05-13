@@ -66,6 +66,7 @@ public:
     void RenderLadder(Shader& shader); // Método público para llamar desde main
     void RenderBarricades(Shader& shader); // Método para dibujar ambas barricadas
     void RenderOilBarrels(Shader& shader);
+    void RenderLoza(Shader& shader);
  
     glm::vec3 marioPos;
     float marioRotation;
@@ -78,6 +79,9 @@ public:
     // Variables de control de Peach (públicas para acceso desde main)
     glm::vec3 peachPos;
     float peachRotation;
+
+    void Rendergrua(Shader& shader); // Método expuesto para el main
+
 
 private:
     void DrawBase(Shader& shader);
@@ -108,6 +112,8 @@ private:
     Model* barricade2Model;
     Model* oilBarrelModel;
     Model* peachModel;
+    Model* gruaModel;
+    Model* lozaModel;
 
     // Contenedor que guardará todas las vigas del primer nivel
     std::vector<GirderInfo> levelGirders;
@@ -161,4 +167,13 @@ private:
     int i_curr_steps = 0;
 
     void InterpolatePeach();
+
+    //Grua
+    glm::vec3 gruaPos;      // Posición de la grúa
+    float gruaRotation;     // Rotación en el eje Y
+    void Drawgrua(Shader& shader); // Método interno de dibujo
+
+    //Loza
+    std::vector<BarricadeInfo> lozaList; // Lista para manejar múltiples lozas
+    void DrawLoza(Shader& shader);   
 };

@@ -39,8 +39,8 @@ Scene scene;
 
 GLfloat lastX = 640, lastY = 360;
 bool firstMouse = true;
-//Camara tercera persona
-//bool thirdPerson = false;
+
+//Camaras en diferentes vistas
 int cameraMode = 0; // 0: Libre, 1: Tercera Persona, 2: Primera Persona
 
 glm::vec3 tpOffset(0.0f, 0.8f, 1.5f); // Distancia de la cámara respecto a Mario (0.0f, 1.2f, 2.5f)
@@ -376,6 +376,8 @@ int main()
         scene.RenderBarricades(modelShader);
         scene.RenderOilBarrels(modelShader);
         scene.RenderPeach(modelShader);
+        scene.Rendergrua(modelShader);
+        scene.RenderLoza(modelShader);
 
         //// --------------------------
         //// SKYBOX 
@@ -438,27 +440,6 @@ int main()
 // Moves/alters the camera positions based on user input
 void DoMovement()
 {
-    //// Camera controls
-    //if (keys[GLFW_KEY_W] || keys[GLFW_KEY_UP])
-    //{
-    //    camera.ProcessKeyboard(FORWARD, deltaTime);
-    //}
-
-    //if (keys[GLFW_KEY_S] || keys[GLFW_KEY_DOWN])
-    //{
-    //    camera.ProcessKeyboard(BACKWARD, deltaTime);
-    //}
-
-    //if (keys[GLFW_KEY_A] || keys[GLFW_KEY_LEFT])
-    //{
-    //    camera.ProcessKeyboard(LEFT, deltaTime);
-    //}
-
-    //if (keys[GLFW_KEY_D] || keys[GLFW_KEY_RIGHT])
-    //{
-    //    camera.ProcessKeyboard(RIGHT, deltaTime);
-    //}
-
     if (activanim)
     {
         if (rot > -90.0f)
@@ -475,15 +456,6 @@ void DoMovement()
     // ROTACIÓN DE MARIO (Teclas 1 y 2)
     if (keys[GLFW_KEY_1]) scene.marioRotation += 150.0f * deltaTime; // Gira izquierda
     if (keys[GLFW_KEY_2]) scene.marioRotation -= 150.0f * deltaTime; // Gira derecha
-
-    // CONTROL DE CÁMARA LIBRE (Solo si no estamos en tercera persona)
-    //if (!thirdPerson) {
-    //    if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
-    //    if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
-    //    if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
-    //    if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
-    //}
-
     
     // CONTROL DE CÁMARA LIBRE (Solo si cameraMode es 0)
     if (cameraMode == 0) {
@@ -493,7 +465,6 @@ void DoMovement()
         if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
     }
 
-
     //PEACH
     // Mover Peach (I, K, J, L)
 
@@ -501,9 +472,7 @@ void DoMovement()
     if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
     if (keys[GLFW_KEY_J]) scene.peachPos.x -= 5.0f * deltaTime;
     if (keys[GLFW_KEY_L]) scene.peachPos.x += 5.0f * deltaTime;
-    
     //PEACH
-
 }
 
 // Is called whenever a key is pressed/released via GLFW
@@ -560,18 +529,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
 
     //PEACH
     
-    //Camara en tercera persona
-    
-    //if (key == GLFW_KEY_C && action == GLFW_PRESS) {
-    //    thirdPerson = !thirdPerson;
-    //    std::cout << (thirdPerson ? "Modo: Tercera Persona" : "Modo: Camara Libre") << std::endl;
-    //}
-
-    //if (key >= 0 && key < 1024) {
-    //    if (action == GLFW_PRESS) keys[key] = true;
-    //    else if (action == GLFW_RELEASE) keys[key] = false;
-    //}
-
     if (key == GLFW_KEY_C && action == GLFW_PRESS) {
         cameraMode = (cameraMode + 1) % 3; // Cicla entre 0, 1 y 2
 
@@ -580,8 +537,6 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
         else if (cameraMode == 2) std::cout << "Modo: Primera Persona" << std::endl;
     }
 }
-
-
 
 void MouseCallback(GLFWwindow* window, double xPos, double yPos)
 {
