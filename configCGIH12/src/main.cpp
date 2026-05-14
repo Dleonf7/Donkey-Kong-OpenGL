@@ -297,6 +297,18 @@ void DoMovement()
     if (keys[GLFW_KEY_1]) scene.marioRotation += 150.0f * deltaTime;
     if (keys[GLFW_KEY_2]) scene.marioRotation -= 150.0f * deltaTime;
 
+    // Movimiento de Peach (I/J/K/H para no conflictar con L = spotlight)
+    if (keys[GLFW_KEY_I]) scene.peachPos.z -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
+    if (keys[GLFW_KEY_J]) scene.peachPos.x -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_H]) scene.peachPos.x += 5.0f * deltaTime;
+    if (keys[GLFW_KEY_Y]) scene.peachPos.y += 5.0f * deltaTime;
+    if (keys[GLFW_KEY_N]) scene.peachPos.y -= 5.0f * deltaTime;
+
+    // -- Peach: Rotación --
+    if (keys[GLFW_KEY_Q]) scene.peachRotation += 90.0f * deltaTime;
+    if (keys[GLFW_KEY_E]) scene.peachRotation -= 90.0f * deltaTime;
+
     if (cameraMode == 0) {
         if (keys[GLFW_KEY_UP])    camera.ProcessKeyboard(FORWARD, deltaTime);
         if (keys[GLFW_KEY_DOWN])  camera.ProcessKeyboard(BACKWARD, deltaTime);
