@@ -212,6 +212,7 @@ inline GLint TextureFromFile(const char *path, string directory)
 	//Generate texture ID and load texture data
 	string filename = string(path);
 	filename = directory + '/' + filename;
+	std::cout << "Intentando cargar textura en: " << filename << std::endl;
 	GLuint textureID;
 	glGenTextures(1, &textureID);
 

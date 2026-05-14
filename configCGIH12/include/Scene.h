@@ -2,10 +2,13 @@
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp> // NECESARIO para translate/rotate
+#include <glm/gtc/type_ptr.hpp>        // NECESARIO para value_ptr
 #include <vector> // Necesario para almacenar la lista de vigas
 
 #include "Shader.h"
 #include "Model.h"
+
 #define MAX_PEACH_FRAMES 10
 
 // Estructura para definir cada pieza del nivel
@@ -15,6 +18,7 @@ struct GirderInfo {
     glm::vec3 rotation;
     glm::vec3 scale;
 };
+
 //Varios Barriles
 struct BarrelData {
     glm::vec3 position;
@@ -87,7 +91,6 @@ public:
 
     void Rendergrua(Shader& shader); // Método expuesto para el main
 
-
 private:
     void DrawBase(Shader& shader);
     void DrawGirder(Shader& shader);
@@ -99,6 +102,11 @@ private:
     void DrawBarricade1(Shader& shader);
     void DrawBarricade2(Shader& shader);
     void DrawOilBarrels(Shader& shader);
+    void Drawgrua(Shader& shader); // Método interno de dibujo
+    void DrawLoza(Shader& shader);
+
+    // CORRECCIÓN: Aquí solo se declara el método. El código con { ... } va en Scene.cpp
+    void DrawLuzConstruccion(Shader& shader);
 
 private:
     Model* girderModel;
@@ -171,32 +179,11 @@ private:
     //Grua
     glm::vec3 gruaPos;      // Posición de la grúa
     float gruaRotation;     // Rotación en el eje Y
-    void Drawgrua(Shader& shader); // Método interno de dibujo
 
     //Loza
     std::vector<BarricadeInfo> lozaList; // Lista para manejar múltiples lozas
-    void DrawLoza(Shader& shader);
 
-    ////Luz Construcción
-    //glm::vec3 luzConstruccionPos;
-    //float luzConstruccionRotation;
-    //void DrawLuzConstruccion(Shader& shader);
-    void Scene::DrawLuzConstruccion(Shader& shader) {
-        // 1. (Opcional) Si tu shader usa banderas de iluminación, asegúrate de que estén activas
-        // glUniform1i(glGetUniformLocation(shader.Program, "isStaticObject"), true);
-
-        // 2. Configura una luz básica o material para que no sea negro
-        // Si el objeto no tiene una luz asignada, el cálculo de iluminación dará 0 (negro)
-        glUniform3f(glGetUniformLocation(shader.Program, "material.ambient"), 0.5f, 0.5f, 0.5f);
-        glUniform3f(glGetUniformLocation(shader.Program, "material.diffuse"), 1.0f, 1.0f, 1.0f);
-
-        glm::mat4 model = glm::mat4(1.0f);
-        model = glm::translate(model, luzConstruccionPos);
-        model = glm::rotate(model, glm::radians(luzConstruccionRotation), glm::vec3(0, 1, 0));
-        model = glm::scale(model, glm::vec3(0.3f));
-
-        glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
-
-        luzConstruccionModel->Draw(shader);
-    }
-}
+    //Luz Construcción
+    glm::vec3 luzConstruccionPos;
+    float luzConstruccionRotation;
+};
