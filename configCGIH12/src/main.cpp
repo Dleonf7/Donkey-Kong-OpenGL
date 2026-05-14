@@ -41,6 +41,7 @@ bool firstMouse = true;
 
 //Camaras en diferentes vistas
 int cameraMode = 0; // 0: Libre, 1: Tercera Persona, 2: Primera Persona
+bool spotlightOn = true;
 
 GLfloat deltaTime = 0.0f;
 GLfloat lastFrame = 0.0f;
@@ -221,10 +222,16 @@ int main()
         glUniform3f(glGetUniformLocation(modelShader.Program, "spotDir"), -1.2f, -0.5f, 0.0f);
         glUniform1f(glGetUniformLocation(modelShader.Program, "spotCutOff"), glm::cos(glm::radians(30.0f)));
         glUniform1f(glGetUniformLocation(modelShader.Program, "spotOuterCutOff"), glm::cos(glm::radians(45.0f)));
-        glUniform3f(glGetUniformLocation(modelShader.Program, "spotDiffuse"), 4.0f, 3.8f, 3.0f);
         glUniform1f(glGetUniformLocation(modelShader.Program, "spotConstant"), 1.0f);
         glUniform1f(glGetUniformLocation(modelShader.Program, "spotLinear"), 0.22f);
         glUniform1f(glGetUniformLocation(modelShader.Program, "spotQuadratic"), 0.20f);
+
+        // Toggle: difuso en 0 = apagada, valor normal = encendida
+        if (spotlightOn)
+            glUniform3f(glGetUniformLocation(modelShader.Program, "spotDiffuse"), 4.0f, 3.8f, 3.0f);
+        else
+            glUniform3f(glGetUniformLocation(modelShader.Program, "spotDiffuse"), 0.0f, 0.0f, 0.0f);
+
         glUniform1f(glGetUniformLocation(modelShader.Program, "ambientStrength"), 0.38f);
 
         scene.RenderBase(modelShader);
@@ -317,6 +324,11 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
         if (cameraMode == 0) std::cout << "Modo: Camara Libre" << std::endl;
         else if (cameraMode == 1) std::cout << "Modo: Tercera Persona" << std::endl;
         else if (cameraMode == 2) std::cout << "Modo: Primera Persona" << std::endl;
+    }
+    if (key == GLFW_KEY_L && action == GLFW_PRESS) {
+        spotlightOn = !spotlightOn;
+        if (spotlightOn) std::cout << "Spotlight: ENCENDIDA" << std::endl;
+        else             std::cout << "Spotlight: APAGADA" << std::endl;
     }
 }
 
