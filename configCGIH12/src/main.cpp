@@ -42,13 +42,8 @@ bool firstMouse = true;
 //Camaras en diferentes vistas
 int cameraMode = 0; // 0: Libre, 1: Tercera Persona, 2: Primera Persona
 
-glm::vec3 tpOffset(0.0f, 0.8f, 1.5f); // Distancia de la cámara respecto a Mario
-
 GLfloat deltaTime = 0.0f;
 GLfloat lastFrame = 0.0f;
-
-float rot = 0.0f;
-bool activanim = false;
 
 int main()
 {
@@ -84,16 +79,15 @@ int main()
     glEnable(GL_DEPTH_TEST);
 
     std::cout << "[INFO] Compilando TODOS los Shaders..." << std::endl;
-    // =========================================================================
-    // AQUÍ RECUPERAMOS TUS 3 SHADERS ORIGINALES + EL DEL CIELO
     // ========================================================================
-    Shader lightingShader("Shader/lighting.vs", "Shader/lighting.frag");
+    // SHADERS ORIGINALES + EL DEL CIELO
+    // ========================================================================
     Shader modelShader("Shader/modelLoading.vs", "Shader/modelLoading.frag");
     Shader skyboxShader("Shader/skybox.vs", "Shader/skybox.frag");
 
-    // =========================================================================
+    // ========================================================================
     // CARGA DE IMAGEN DEL CIELO ESTRELLADO (SOIL2)
-    // =========================================================================
+    // ========================================================================
     std::cout << "[INFO] Cargando textura de cielo nocturno..." << std::endl;
     GLuint skyboxTexture;
     glGenTextures(1, &skyboxTexture);
@@ -115,7 +109,7 @@ int main()
         std::cout << "[ERROR] Fallo al cargar SkyBox/fondo.png" << std::endl;
     }
 
-    // Geometría para las lámparas y el cielo
+    // Geometría para el cielo
     float vertices[] = {
         // Back face
         -0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
@@ -286,10 +280,6 @@ int main()
 
 void DoMovement()
 {
-    if (activanim) {
-        if (rot > -90.0f) rot -= 0.1f;
-    }
-
     if (keys[GLFW_KEY_S]) scene.marioPos.z -= scene.marioSpeed * deltaTime;
     if (keys[GLFW_KEY_W]) scene.marioPos.z += scene.marioSpeed * deltaTime;
     if (keys[GLFW_KEY_D]) scene.marioPos.x -= scene.marioSpeed * deltaTime;
@@ -306,11 +296,6 @@ void DoMovement()
         if (keys[GLFW_KEY_LEFT])  camera.ProcessKeyboard(LEFT, deltaTime);
         if (keys[GLFW_KEY_RIGHT]) camera.ProcessKeyboard(RIGHT, deltaTime);
     }
-
-    if (keys[GLFW_KEY_I]) scene.peachPos.z -= 5.0f * deltaTime;
-    if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
-    if (keys[GLFW_KEY_J]) scene.peachPos.x -= 5.0f * deltaTime;
-    if (keys[GLFW_KEY_L]) scene.peachPos.x += 5.0f * deltaTime;
 }
 
 void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode)
