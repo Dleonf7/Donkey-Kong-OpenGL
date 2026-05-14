@@ -337,7 +337,7 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode
         else if (cameraMode == 1) std::cout << "Modo: Tercera Persona" << std::endl;
         else if (cameraMode == 2) std::cout << "Modo: Primera Persona" << std::endl;
     }
-    if (key == GLFW_KEY_L && action == GLFW_PRESS) {
+    if (key == GLFW_KEY_5 && action == GLFW_PRESS) {
         spotlightOn = !spotlightOn;
         if (spotlightOn) std::cout << "Spotlight: ENCENDIDA" << std::endl;
         else             std::cout << "Spotlight: APAGADA" << std::endl;
