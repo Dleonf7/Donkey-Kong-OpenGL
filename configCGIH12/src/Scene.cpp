@@ -6,8 +6,9 @@
 
 // Constructor: Inicializa todos los punteros de modelos a nullptr para evitar accesos a memoria basura
 Scene::Scene()
-    : girderModel(nullptr), marioModel(nullptr), baseModel(nullptr), barrelModel(nullptr), dkTorso(nullptr), dkArmR(nullptr), dkArmL(nullptr),
-    barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr), lozaModel(nullptr), luzConstruccionModel(nullptr)
+    : girderModel(nullptr), marioModel(nullptr), baseModel(nullptr), barrelModel(nullptr), dkTorso(nullptr), dkArmR(nullptr), 
+    dkArmL(nullptr), barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr), 
+    lozaModel(nullptr), luzConstruccionModel(nullptr)
 {
 }
 
@@ -35,6 +36,9 @@ Scene::~Scene()
 
     //Luz
     if (luzConstruccionModel != nullptr) { delete luzConstruccionModel; luzConstruccionModel = nullptr; }
+
+    //Martillo
+    if (martilloModel != nullptr) { delete martilloModel; martilloModel = nullptr; }
 }
 
 void Scene::Init()
@@ -156,6 +160,22 @@ void Scene::Init()
     luzConstruccionPos = glm::vec3(3.5f, 7.4f, -0.1f);
     luzConstruccionRotation = -70.0f;
     std::cout << "Modelo LuzConstruccion cargado." << std::endl;
+
+    //Martillo
+    martilloModel = new Model((char*)"Models/Martillo/source/Martillo.obj");
+    // --- DIAGNÓSTICO ---
+    if (martilloModel != nullptr)
+        std::cout << "[OK] martilloModel apunta a objeto valido" << std::endl;
+    else
+        std::cout << "[ERROR] martilloModel es nullptr despues de new" << std::endl;
+
+    martilloPos = glm::vec3(-7.3f, 2.65f, 6.0f);
+    martilloRotation = 0.0f;
+    std::cout << "Martillo en posicion: ("
+        << martilloPos.x << ", "
+        << martilloPos.y << ", "
+        << martilloPos.z << ")" << std::endl;
+    std::cout << "Modelo Martillo cargado." << std::endl;
 }
 
 // Métodos Render: Encapsulan el dibujo de cada entidad asegurando que el modelo exista
@@ -530,3 +550,15 @@ void Scene::DrawLuzConstruccion(Shader& shader) {
     luzConstruccionModel->Draw(shader);
 }
 
+void Scene::RenderMartillo(Shader& shader) {
+    if (martilloModel != nullptr) DrawMartillo(shader);
+}
+
+void Scene::DrawMartillo(Shader& shader) {
+    glm::mat4 model = glm::mat4(7.0f);
+    model = glm::translate(model, martilloPos);
+    model = glm::rotate(model, glm::radians(martilloRotation), glm::vec3(0, 1, 0));
+    model = glm::scale(model, glm::vec3(1.0f));
+    glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+    martilloModel->Draw(shader);
+}

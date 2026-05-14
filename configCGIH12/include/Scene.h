@@ -72,6 +72,7 @@ public:
     void RenderOilBarrels(Shader& shader);
     void RenderLoza(Shader& shader);
     void RenderLuzConstruccion(Shader& shader);
+    void RenderMartillo(Shader& shader);
 
     // --- MÉTODOS DE DIBUJO MOVIDOS A PUBLIC ---
     void DrawMario(Shader& shader);
@@ -108,9 +109,8 @@ private:
     void DrawOilBarrels(Shader& shader);
     void Drawgrua(Shader& shader); // Método interno de dibujo
     void DrawLoza(Shader& shader);
-
-    // CORRECCIÓN: Aquí solo se declara el método. El código con { ... } va en Scene.cpp
     void DrawLuzConstruccion(Shader& shader);
+    void DrawMartillo(Shader& shader);
 
 private:
     Model* girderModel;
@@ -129,6 +129,11 @@ private:
     Model* gruaModel;
     Model* lozaModel;
     Model* luzConstruccionModel;
+
+    //Martillo
+    Model* martilloModel;
+    glm::vec3 martilloPos;
+    float martilloRotation;
 
     // Contenedor que guardará todas las vigas del primer nivel
     std::vector<GirderInfo> levelGirders;
