@@ -153,8 +153,8 @@ void Scene::Init()
 
     //Luz Construccion
     luzConstruccionModel = new Model((char*)"Models/LuzConstruccion/source/LuzConstruccion.obj");
-    luzConstruccionPos = glm::vec3(0.0f, 3.0f, 5.0f);
-    luzConstruccionRotation = 0.0f;
+    luzConstruccionPos = glm::vec3(3.5f, 7.4f, -0.1f);
+    luzConstruccionRotation = -70.0f;
     std::cout << "Modelo LuzConstruccion cargado." << std::endl;
 }
 
@@ -525,7 +525,7 @@ void Scene::DrawLuzConstruccion(Shader& shader) {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, luzConstruccionPos);
     model = glm::rotate(model, glm::radians(luzConstruccionRotation), glm::vec3(0, 1, 0));
-    model = glm::scale(model, glm::vec3(0.3f));
+    model = glm::scale(model, glm::vec3(0.6f));
     glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
     luzConstruccionModel->Draw(shader);
 }

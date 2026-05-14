@@ -229,13 +229,26 @@ int main()
         glUniform3f(glGetUniformLocation(lightingShader.Program, "viewPos"), camera.GetPosition().x, camera.GetPosition().y, camera.GetPosition().z);
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.position"), lightPos2.x + movelightPos2, lightPos2.y + movelightPos2, lightPos2.z + movelightPos2);
 
-        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.ambient"), 0.25f, 0.25f, 0.25f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "light.ambient"), 0.15f, 0.15f, 0.15f);
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light.diffuse"), 0.85f, 0.75f, 0.55f);
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light.specular"), 0.3f, 0.3f, 0.3f);
 
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.ambient"), 0.1f, 0.1f, 0.15f);
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.diffuse"), 0.5f, 0.5f, 0.8f);
         glUniform3f(glGetUniformLocation(lightingShader.Program, "light2.specular"), 0.2f, 0.2f, 0.2f);
+
+        // SPOTLIGHT - Linterna de construcción
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "spotlight.position"),
+            scene.luzConstruccionPos.x, scene.luzConstruccionPos.y, scene.luzConstruccionPos.z);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "spotlight.direction"), 0.0f, -1.0f, 0.0f);
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "spotlight.cutOff"), glm::cos(glm::radians(15.0f)));
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "spotlight.outerCutOff"), glm::cos(glm::radians(25.0f)));
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "spotlight.ambient"), 0.02f, 0.02f, 0.02f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "spotlight.diffuse"), 1.0f, 0.95f, 0.7f);
+        glUniform3f(glGetUniformLocation(lightingShader.Program, "spotlight.specular"), 1.0f, 1.0f, 0.8f);
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "spotlight.constant"), 1.0f);
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "spotlight.linear"), 0.045f);
+        glUniform1f(glGetUniformLocation(lightingShader.Program, "spotlight.quadratic"), 0.0075f);
 
         glUniformMatrix4fv(glGetUniformLocation(lightingShader.Program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
         glUniformMatrix4fv(glGetUniformLocation(lightingShader.Program, "view"), 1, GL_FALSE, glm::value_ptr(view));

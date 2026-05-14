@@ -89,6 +89,10 @@ public:
     glm::vec3 peachPos;
     float peachRotation;
 
+    //Luz Construcción
+    glm::vec3 luzConstruccionPos;
+    float luzConstruccionRotation;
+
     void Rendergrua(Shader& shader); // Método expuesto para el main
 
 private:
@@ -182,8 +186,4 @@ private:
 
     //Loza
     std::vector<BarricadeInfo> lozaList; // Lista para manejar múltiples lozas
-
-    //Luz Construcción
-    glm::vec3 luzConstruccionPos;
-    float luzConstruccionRotation;
 };
