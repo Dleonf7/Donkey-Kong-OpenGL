@@ -4,10 +4,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+// --- GESTIÓN DE MEMORIA ---
 // Constructor: Inicializa todos los punteros de modelos a nullptr para evitar accesos a memoria basura
 Scene::Scene()
-    : girderModel(nullptr), marioModel(nullptr), baseModel(nullptr), barrelModel(nullptr), dkTorso(nullptr), dkArmR(nullptr), 
-    dkArmL(nullptr), barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr), 
+    : girderModel(nullptr), marioModel(nullptr), baseModel(nullptr), barrelModel(nullptr), dkTorso(nullptr), dkArmR(nullptr),
+    dkArmL(nullptr), barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr),
     lozaModel(nullptr), luzConstruccionModel(nullptr)
 {
 }
@@ -41,6 +42,7 @@ Scene::~Scene()
     if (martilloModel != nullptr) { delete martilloModel; martilloModel = nullptr; }
 }
 
+// --- CARGA DE ASSETS E INICIALIZACIÓN ---
 void Scene::Init()
 {
     // Carga de modelos 3D desde archivos .obj
@@ -178,7 +180,8 @@ void Scene::Init()
     std::cout << "Modelo Martillo cargado." << std::endl;
 }
 
-// Métodos Render: Encapsulan el dibujo de cada entidad asegurando que el modelo exista
+// --- RENDERIZADO SEGURO (WRAPPERS) ---
+// Métodos Render: Encapsulan el dibujo de cada entidad asegurando que el modelo exista (evita crashes por punteros nulos)
 void Scene::RenderBase(Shader& shader) { if (baseModel != nullptr) DrawBase(shader); }
 void Scene::RenderGirder(Shader& shader) { if (girderModel != nullptr) DrawGirder(shader); }
 void Scene::RenderMario(Shader& shader) { if (marioModel != nullptr) DrawMario(shader); }
@@ -198,8 +201,10 @@ void Scene::RenderOilBarrels(Shader& shader) { if (oilBarrelModel != nullptr) Dr
 void Scene::RenderPeach(Shader& shader) { if (peachModel != nullptr) DrawPeach(shader); }
 void Scene::Rendergrua(Shader& shader) { if (gruaModel != nullptr) Drawgrua(shader); }
 void Scene::RenderLoza(Shader& shader) { if (lozaModel != nullptr) DrawLoza(shader); }
+void Scene::RenderLuzConstruccion(Shader& shader) { if (luzConstruccionModel != nullptr) DrawLuzConstruccion(shader); }
+void Scene::RenderMartillo(Shader& shader) { if (martilloModel != nullptr) DrawMartillo(shader); }
 
-// --- LÓGICA DE KEYFRAMES DE PEACH ---
+// --- LÓGICA DE KEYFRAMES DE PEACH (CINEMÁTICA) ---
 
 // Guarda la pose actual de Peach en el arreglo de frames
 void Scene::SavePeachFrame() {
@@ -223,7 +228,7 @@ void Scene::PlayPeachAnimation() {
     }
 }
 
-// Calcula cuánto debe moverse el modelo en cada paso para llegar de un frame a otro suavemente
+// IMPORTANTE: Calcula la interpolación lineal. Determina el "paso" matemático para ir del Punto A al Punto B de forma fluida.
 void Scene::InterpolatePeach() {
     int next = peachPlayIndex + 1;
     peachKeyFrames[peachPlayIndex].posInc = (peachKeyFrames[next].pos - peachKeyFrames[peachPlayIndex].pos) / (float)i_max_steps;
@@ -241,7 +246,7 @@ void Scene::ResetPeachFrames() {
     std::cout << "Memoria de frames limpia. Peach ha vuelto al inicio." << std::endl;
 }
 
-// --- MÉTODOS DE DIBUJO (Transformaciones OpenGL) ---
+// --- TRANSFORMACIONES OPENGL (DIBUJO DE MÁLLAS) ---
 
 void Scene::DrawBase(Shader& shader)
 {
@@ -254,7 +259,7 @@ void Scene::DrawBase(Shader& shader)
 
 void Scene::DrawGirder(Shader& shader)
 {
-    // Itera sobre el vector de vigas para dibujar cada una con sus transformaciones únicas
+    // IMPORTANTE: Instancing mediante bucle. Dibuja el mismo modelo varias veces con diferentes matrices (Transformaciones).
     for (const auto& girder : levelGirders)
     {
         glm::mat4 model(1.0f);
@@ -272,6 +277,7 @@ void Scene::DrawGirder(Shader& shader)
 void Scene::DrawMario(Shader& shader)
 {
     // --- LUZ Y BRILLO DE MARIO ---
+    // IMPORTANTE: Inyectamos una luz local exclusiva para que Mario resalte sin afectar al resto del escenario.
     glUniform3f(glGetUniformLocation(shader.Program, "light2.position"), this->marioPos.x, this->marioPos.y + 1.5f, this->marioPos.z);
     glUniform3f(glGetUniformLocation(shader.Program, "light2.ambient"), 0.8f, 0.8f, 0.8f);
     glUniform3f(glGetUniformLocation(shader.Program, "light2.diffuse"), 15.0f, 15.0f, 12.0f);
@@ -305,22 +311,23 @@ void Scene::DrawBarrel(Shader& shader) {
     }
 }
 
-// Update: Se ejecuta cada frame. Maneja animaciones y física simple
+// --- FÍSICA Y ACTUALIZACIÓN POR FRAME ---
+// Update: Se ejecuta cada frame. Maneja animaciones y física simple dependiente del deltaTime (dt)
 void Scene::Update(float dt) {
 
-    // Animación de Donkey Kong: Oscilación de brazos usando una función seno
+    // Animación de Donkey Kong: Oscilación de brazos usando una función seno (Penduleo suave entre -35 y 35 grados)
     static float timer = 0.0f;
     timer += dt * 4.0f;
     dkArmAngle = sin(timer) * 35.0f;
 
-    // Lógica de detección: Si Mario se acerca, DK se activa y lanza barriles
+    // IMPORTANTE: Lógica de detección (IA Básica). Compara la distancia lineal 3D. Si Mario se acerca, DK ataca.
     float distance = glm::distance(this->marioPos, this->dkPos);
     isDkAnimated = (distance < detectionRadius);
 
     if (isDkAnimated) {
         static float timerAnim = 0.0f;
         timerAnim += dt * 5.0f;
-        dkArmAngle = 150.0f + sin(timerAnim) * 50.0f;
+        dkArmAngle = 150.0f + sin(timerAnim) * 50.0f; // Sube los brazos
 
         // Generación de proyectiles al alcanzar el punto máximo del brazo
         if (dkArmAngle > 195.0f && !hasThrownThisSwing) {
@@ -352,7 +359,8 @@ void Scene::Update(float dt) {
     barrelRotation += 400.0f * dt; // Rotación visual constante
 
     for (auto& barrel : levelBarrels) {
-        // RAMPA 3: Descenso calculado con la tangente del ángulo de inclinación
+        // IMPORTANTE: RAMPA 3. Uso de la Tangente. 
+        // Si conocemos el cateto adyacente (Avance en X) y el ángulo, la tangente nos da la altura exacta en Y para que ruede pegado a la viga.
         if (barrel.position.z > 4.75f && barrel.position.z < 4.85f) {
             barrel.position.x += 3.5f * dt;
             float deltaX = barrel.position.x - (-8.0f);
@@ -382,7 +390,7 @@ void Scene::Update(float dt) {
         }
     }
 
-    // Actualización de la animación de Peach paso a paso
+    // Actualización de la animación de Peach paso a paso (Aplica el Incremento Lineal)
     if (isPeachPlaying) {
         if (i_curr_steps >= i_max_steps) {
             peachPlayIndex++;
@@ -406,6 +414,7 @@ void Scene::Update(float dt) {
 // Dibuja una malla repetitiva de modelos para formar un edificio o estructura de vigas
 void Scene::DrawBuilding(Shader& shader, int cols, int rows, int depth,
     glm::vec3 startPos, glm::vec3 spacing, glm::vec3 customScale) {
+    // Generación Procedural / Instancing iterativo
     for (int i = 0; i < cols; i++) {
         for (int j = 0; j < rows; j++) {
             for (int k = 0; k < depth; k++) {
@@ -420,8 +429,10 @@ void Scene::DrawBuilding(Shader& shader, int cols, int rows, int depth,
     }
 }
 
+// --- MODELADO JERÁRQUICO (Grafo de Escena) ---
 // Implementación de Donkey Kong Jerárquico: El torso es el padre de los brazos
 void Scene::DrawDonkeyKong(Shader& shader) {
+    // IMPORTANTE: NODO PADRE. Sus transformaciones afectan al mundo.
     glm::mat4 mTorso = glm::mat4(1.0f);
     mTorso = glm::translate(mTorso, this->dkPos);
     mTorso = glm::rotate(mTorso, glm::radians(this->dkRotation), glm::vec3(0.0f, 1.0f, 0.0f));
@@ -429,7 +440,8 @@ void Scene::DrawDonkeyKong(Shader& shader) {
     glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(mTorso));
     this->dkTorso->Draw(shader);
 
-    // Brazo derecho: se posiciona relativo al torso y aplica rotación de animación
+    // IMPORTANTE: NODO HIJO. Brazo derecho hereda la matriz mTorso. 
+    // Sus transformaciones ahora son RELATIVAS al cuerpo de DK, no al mundo global.
     glm::mat4 mArmR = mTorso;
     mArmR = glm::translate(mArmR, glm::vec3(-1.5f, 2.0f, 0.0f));
     mArmR = glm::rotate(mArmR, glm::radians(this->dkArmAngle), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -537,10 +549,6 @@ void Scene::DrawLoza(Shader& shader) {
     }
 }
 
-void Scene::RenderLuzConstruccion(Shader& shader) {
-    if (luzConstruccionModel != nullptr) DrawLuzConstruccion(shader);
-}
-
 void Scene::DrawLuzConstruccion(Shader& shader) {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, luzConstruccionPos);
@@ -550,11 +558,9 @@ void Scene::DrawLuzConstruccion(Shader& shader) {
     luzConstruccionModel->Draw(shader);
 }
 
-void Scene::RenderMartillo(Shader& shader) {
-    if (martilloModel != nullptr) DrawMartillo(shader);
-}
-
 void Scene::DrawMartillo(Shader& shader) {
+    // IMPORTANTE: glm::mat4(7.0f) escala la diagonal principal de la matriz directamente, 
+    // funcionando como un atajo a usar glm::scale, aunque la práctica estándar es iniciar con mat4(1.0f).
     glm::mat4 model = glm::mat4(7.0f);
     model = glm::translate(model, martilloPos);
     model = glm::rotate(model, glm::radians(martilloRotation), glm::vec3(0, 1, 0));
