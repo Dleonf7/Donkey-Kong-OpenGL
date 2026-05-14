@@ -7,7 +7,7 @@
 // Constructor: Inicializa todos los punteros de modelos a nullptr para evitar accesos a memoria basura
 Scene::Scene()
     : girderModel(nullptr), marioModel(nullptr), baseModel(nullptr), barrelModel(nullptr), dkTorso(nullptr), dkArmR(nullptr), dkArmL(nullptr),
-    barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr), lozaModel(nullptr)
+    barricade1Model(nullptr), barricade2Model(nullptr), oilBarrelModel(nullptr), gruaModel(nullptr), lozaModel(nullptr), luzConstruccionModel(nullptr)
 {
 }
 
@@ -32,6 +32,9 @@ Scene::~Scene()
     // Liberación de modelos nuevos (Grúa y Loza)
     if (gruaModel != nullptr) { delete gruaModel; gruaModel = nullptr; }
     if (lozaModel != nullptr) { delete lozaModel; lozaModel = nullptr; }
+
+    //Luz
+    if (luzConstruccionModel != nullptr) { delete luzConstruccionModel; luzConstruccionModel = nullptr; }
 }
 
 void Scene::Init()
@@ -94,6 +97,7 @@ void Scene::Init()
     std::cout << "Modelo Grua cargado." << std::endl;
     lozaModel = new Model((char*)"Models/Loza/source/loza.obj");
     std::cout << "Modelo Loza cargado." << std::endl;
+
     // --- POSICIONES DE LOS BARRILES ESTÁTICOS ---
     levelBarrels.push_back({ glm::vec3(3.5f, -1.3f, 0.0f), 0.0f, glm::vec3(0.2f, 0.2f, 0.2f) });
     levelBarrels.push_back({ glm::vec3(2.5f, -1.8f, 0.0f), 0.0f, glm::vec3(0.05f, 0.05f, 0.05f) });
@@ -146,6 +150,12 @@ void Scene::Init()
     lozaList.clear();
     lozaList.push_back({ glm::vec3(2.0f, 7.3f, 1.5f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 0.1f, 1.0f) });
     lozaList.push_back({ glm::vec3(-4.0f, 7.3f, 1.5f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 0.1f, 1.0f) });
+
+    //Luz Construccion
+    luzConstruccionModel = new Model((char*)"Models/LuzConstruccion/source/LuzConstruccion.obj");
+    luzConstruccionPos = glm::vec3(0.0f, 3.0f, 5.0f);
+    luzConstruccionRotation = 0.0f;
+    std::cout << "Modelo LuzConstruccion cargado." << std::endl;
 }
 
 // Métodos Render: Encapsulan el dibujo de cada entidad asegurando que el modelo exista
@@ -506,3 +516,17 @@ void Scene::DrawLoza(Shader& shader) {
         lozaModel->Draw(shader);
     }
 }
+
+void Scene::RenderLuzConstruccion(Shader& shader) {
+    if (luzConstruccionModel != nullptr) DrawLuzConstruccion(shader);
+}
+
+void Scene::DrawLuzConstruccion(Shader& shader) {
+    glm::mat4 model = glm::mat4(1.0f);
+    model = glm::translate(model, luzConstruccionPos);
+    model = glm::rotate(model, glm::radians(luzConstruccionRotation), glm::vec3(0, 1, 0));
+    model = glm::scale(model, glm::vec3(0.3f));
+    glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+    luzConstruccionModel->Draw(shader);
+}
+

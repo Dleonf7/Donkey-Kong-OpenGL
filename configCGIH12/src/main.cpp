@@ -265,6 +265,7 @@ int main()
         scene.RenderPeach(modelShader);
         scene.Rendergrua(modelShader);
         scene.RenderLoza(modelShader);
+        scene.RenderLuzConstruccion(modelShader);
 
         // MUY IMPORTANTE: Limpiar texturas de los modelos
         glBindTexture(GL_TEXTURE_2D, 0);

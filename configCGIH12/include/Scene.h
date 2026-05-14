@@ -67,6 +67,7 @@ public:
     void RenderBarricades(Shader& shader); // Método para dibujar ambas barricadas
     void RenderOilBarrels(Shader& shader);
     void RenderLoza(Shader& shader);
+    void RenderLuzConstruccion(Shader& shader);
 
     // --- MÉTODOS DE DIBUJO MOVIDOS A PUBLIC ---
     void DrawMario(Shader& shader);
@@ -99,7 +100,6 @@ private:
     void DrawBarricade2(Shader& shader);
     void DrawOilBarrels(Shader& shader);
 
-
 private:
     Model* girderModel;
     Model* marioModel;
@@ -116,6 +116,7 @@ private:
     Model* peachModel;
     Model* gruaModel;
     Model* lozaModel;
+    Model* luzConstruccionModel;
 
     // Contenedor que guardará todas las vigas del primer nivel
     std::vector<GirderInfo> levelGirders;
@@ -175,4 +176,27 @@ private:
     //Loza
     std::vector<BarricadeInfo> lozaList; // Lista para manejar múltiples lozas
     void DrawLoza(Shader& shader);
-};
+
+    ////Luz Construcción
+    //glm::vec3 luzConstruccionPos;
+    //float luzConstruccionRotation;
+    //void DrawLuzConstruccion(Shader& shader);
+    void Scene::DrawLuzConstruccion(Shader& shader) {
+        // 1. (Opcional) Si tu shader usa banderas de iluminación, asegúrate de que estén activas
+        // glUniform1i(glGetUniformLocation(shader.Program, "isStaticObject"), true);
+
+        // 2. Configura una luz básica o material para que no sea negro
+        // Si el objeto no tiene una luz asignada, el cálculo de iluminación dará 0 (negro)
+        glUniform3f(glGetUniformLocation(shader.Program, "material.ambient"), 0.5f, 0.5f, 0.5f);
+        glUniform3f(glGetUniformLocation(shader.Program, "material.diffuse"), 1.0f, 1.0f, 1.0f);
+
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, luzConstruccionPos);
+        model = glm::rotate(model, glm::radians(luzConstruccionRotation), glm::vec3(0, 1, 0));
+        model = glm::scale(model, glm::vec3(0.3f));
+
+        glUniformMatrix4fv(glGetUniformLocation(shader.Program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+
+        luzConstruccionModel->Draw(shader);
+    }
+}
