@@ -300,7 +300,7 @@ void DoMovement()
     // Movimiento de Peach (I/J/K/H para no conflictar con L = spotlight)
     if (keys[GLFW_KEY_I]) scene.peachPos.z -= 5.0f * deltaTime;
     if (keys[GLFW_KEY_K]) scene.peachPos.z += 5.0f * deltaTime;
-    if (keys[GLFW_KEY_U]) scene.peachPos.x -= 5.0f * deltaTime;
+    if (keys[GLFW_KEY_L]) scene.peachPos.x -= 5.0f * deltaTime;
     if (keys[GLFW_KEY_J]) scene.peachPos.x += 5.0f * deltaTime;
     if (keys[GLFW_KEY_Y]) scene.peachPos.y += 5.0f * deltaTime;
     if (keys[GLFW_KEY_H]) scene.peachPos.y -= 5.0f * deltaTime;
